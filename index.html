@@ -1550,35 +1550,5 @@ html.fs-idle #stage.course-entry-page a.navPill[href="https://bobayhsu.github.io
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('open')){e.preventDefault();e.stopPropagation();modal.classList.remove('open');}},true);
 })();
 </script>
-<script id="ai-live-demo-v1">
-(function(){
-const q=new URLSearchParams(location.search),room=q.get('sync');if(!room||!/^[a-zA-Z0-9_-]{4,60}$/.test(room))return;
-const teacher=q.get('aiRole')==='teacher'||(q.get('aiRole')!=='screen'&&matchMedia('(pointer:coarse)').matches);
-const database={"美人魚":["王子其實一眼就認出是她救了自己，但他選擇假裝不知道，因為一承認就得放棄王位跟命定的婚姻。","姊姊們給的不是叫她去傷害王子的刀，而是一把能割掉自己記憶的刀，她只要忘記曾經愛過誰就能活下來，但愛情會被她親手抹掉。","她變成的泡沫並沒有消失，而是藏進王子的呼吸裡，從此每次他想說謊就會突然喘不過氣來，真相變成他一輩子的呼吸聲，怎麼躲都躲不掉。"]};const sample=database["美人魚"];
-const box=document.createElement('section');box.style.cssText='position:fixed;z-index:2147483647;bottom:12px;left:50%;transform:translateX(-50%);width:min(94vw,560px);background:#222;color:white;padding:12px;border-radius:14px;font:16px sans-serif;box-sizing:border-box';
-const screen=document.createElement('section');screen.style.cssText='position:fixed;inset:0;z-index:2147483646;background:#171717;color:white;padding:6vw;overflow:auto;font:clamp(22px,3vw,48px)/1.6 sans-serif;display:none';document.body.appendChild(screen);
-let ref, draft=[],connected=false;
-const status=document.createElement('div');status.textContent='AI 教學測試｜連線中';box.appendChild(status);
-const bar=document.createElement('div');bar.style.cssText='display:flex;gap:6px;margin-top:8px;flex-wrap:wrap';box.appendChild(bar);
-const preview=document.createElement('div');preview.hidden=true;box.appendChild(preview);
-function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='flex:1;padding:10px 6px;border:0;border-radius:8px;background:#087f80;color:white;font-weight:bold';b.addEventListener('click',fn);bar.appendChild(b);return b;}
-function render(){preview.replaceChildren();draft.forEach((s,i)=>{const l=document.createElement('label');l.style.cssText='display:block;margin:8px 0';const c=document.createElement('input');c.type='checkbox';c.checked=true;c.dataset.index=i;l.append(c,document.createTextNode(s));preview.appendChild(l);});preview.hidden=false;}
-async function publish(items){if(!ref||!connected){status.textContent='尚未連線，請稍候';return;}try{await ref.set({items:items,at:firebase.database.ServerValue.TIMESTAMP});status.textContent=items.length?'投放成功':'已清空投影';}catch(e){status.textContent='投放失敗：'+e.message;}}
-if(teacher){document.body.appendChild(box);button('AI 生成（測試）',()=>{draft=sample.slice();render();status.textContent='預存範例，非即時生成';});button('私人預覽',()=>{preview.hidden=!preview.hidden;});button('一鍵投放',()=>{const items=[...preview.querySelectorAll('input:checked')].map(c=>draft[Number(c.dataset.index)]);if(items.length)publish(items);else status.textContent='請先生成並勾選答案';});button('清空',()=>publish([]));}
-if(teacher&&q.get('voice')==='1'){
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let cursor=0,busy=false;
-const speak=(text)=>{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(text);u.lang='zh-TW';speechSynthesis.cancel();speechSynthesis.speak(u);};
-const run=async(i)=>{if(busy||i<0||i>=sample.length)return;if(!ref||!connected){status.textContent='尚未連線';return;}busy=true;try{await ref.set({items:[sample[i]],number:i+1,at:firebase.database.ServerValue.TIMESTAMP});cursor=i+1;status.textContent='已投放第'+cursor+'個意外';speak(sample[i]);}catch(e){status.textContent='投放失敗：'+e.message;}finally{busy=false;}};
-function parseCommand(raw){const x=raw.normalize('NFKC').replace(/[\s，。！？、,.!?：:]/g,'').replace(/个/g,'個').replace(/给/g,'給').replace(/鱼/g,'魚').replace(/意外|以外|意外兒/g,'意外');if(/清空投影/.test(x))return -2;if(/最後(?:一|1)?個|最后(?:一|1)?個/.test(x))return 2;const m=x.match(/第([一二三兩两123])(?:個)?(?:意外|意|外)?/);if(m)return {'一':0,'1':0,'二':1,'兩':1,'两':1,'2':1,'三':2,'3':2}[m[1]];if(/下一個|再來一個|給我(?:一|1)個意外|來(?:一|1)個意外/.test(x))return cursor;return -1;}
-const heard=document.createElement('div');heard.style.cssText='font-size:14px;margin-top:8px;overflow-wrap:anywhere';box.appendChild(heard);
-const hint=document.createElement('div');hint.style.cssText='font-size:13px;margin-top:5px;color:#ddd';hint.textContent='可說：第一個意外、第二個意外、第三個意外。也可直接按下方備援鍵。';box.appendChild(hint);
-let activeRec=null;
-function executeCommand(i){if(i===-2){publish([]);return;}if(i>=sample.length){status.textContent='三個意外已全部投放，請指定第一、第二或第三個';return;}if(i>=0)run(i);}
-const voiceBtn=button('語音指令',()=>{if(!SR){status.textContent='此瀏覽器不支援語音辨識，請使用備援鍵';return;}if(activeRec)return;const rec=new SR();activeRec=rec;rec.lang='zh-TW';rec.interimResults=false;rec.maxAlternatives=5;rec.continuous=false;let finished=false;voiceBtn.disabled=true;heard.textContent='';rec.onstart=()=>{status.textContent='正在聆聽，請說出意外指令';};rec.onresult=e=>{finished=true;const results=Array.from(e.results[e.resultIndex||0]);const raw=results[0]?.transcript||'';heard.textContent='辨識原文：'+raw;let i=-1;for(const a of results){i=parseCommand(a.transcript);if(i!==-1)break;}if(i!==-1)executeCommand(i);else status.textContent='未辨識指令，請說「第一個意外」或使用備援鍵';};rec.onerror=e=>{finished=true;const msg={'not-allowed':'麥克風或語音服務未授權，請檢查 Chrome 權限並關閉其他語音程式','service-not-allowed':'語音服務不允許使用，請使用備援鍵','no-speech':'沒有聽到聲音，請再按一次','audio-capture':'無法取得麥克風，請關閉其他語音程式','network':'語音服務網路異常，請使用備援鍵','aborted':'語音辨識已取消'};status.textContent=msg[e.error]||('語音辨識錯誤：'+e.error);};rec.onend=()=>{activeRec=null;voiceBtn.disabled=false;if(!finished)status.textContent='未收到辨識結果，請再試一次';};try{speechSynthesis?.cancel();rec.start();status.textContent='正在啟動語音辨識';}catch(e){activeRec=null;voiceBtn.disabled=false;status.textContent='無法啟動語音：'+e.message;}});
-['第一個','第二個','第三個'].forEach((label,i)=>button(label,()=>{if(activeRec)activeRec.abort();executeCommand(i);}));
-}
-let tries=0;const t=setInterval(()=>{if(!window.firebase?.apps?.length){if(++tries>100){clearInterval(t);status.textContent='同步未啟動';}return;}clearInterval(t);const db=firebase.database();ref=db.ref('rooms/'+room+'/screen/aiLiveDemo');db.ref('.info/connected').on('value',s=>{connected=!!s.val();status.textContent=connected?'AI 教學測試｜已連線':'AI 教學測試｜未連線';});ref.on('value',s=>{if(teacher)return;const v=s.val(),items=v?.items;if(!Array.isArray(items)||!items.length){screen.style.display='none';return;}screen.replaceChildren();const h=document.createElement('h2');h.textContent='美人魚的意外';h.style.color='#ff7777';screen.appendChild(h);items.slice(0,10).forEach((x,i)=>{const p=document.createElement('p');p.textContent=(v.number||i+1)+'. '+String(x).slice(0,1000);screen.appendChild(p);});screen.style.display='block';},e=>{status.textContent='AI 同步失敗：'+e.message;});},200);
-box.addEventListener('click',e=>e.stopPropagation());screen.addEventListener('click',e=>e.stopPropagation());
-})();
-</script>
+
 </body></html>
