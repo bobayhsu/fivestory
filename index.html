@@ -1550,4 +1550,23 @@ html.fs-idle #stage.course-entry-page a.navPill[href="https://bobayhsu.github.io
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('open')){e.preventDefault();e.stopPropagation();modal.classList.remove('open');}},true);
 })();
 </script>
+<script id="ai-live-demo-v1">
+(function(){
+const q=new URLSearchParams(location.search),room=q.get('sync');if(!room||!/^[a-zA-Z0-9_-]{4,60}$/.test(room))return;
+const teacher=q.get('aiRole')==='teacher'||(q.get('aiRole')!=='screen'&&matchMedia('(pointer:coarse)').matches);
+const sample=['王子其實認出美人魚，但承認了就必須放棄王位。','尖刀可以割掉記憶，讓美人魚活下來，但她將忘記自己曾經愛過。','泡沫附在王子的呼吸裡，從此他一說謊就喘不過氣。'];
+const box=document.createElement('section');box.style.cssText='position:fixed;z-index:2147483647;bottom:12px;left:50%;transform:translateX(-50%);width:min(94vw,560px);background:#222;color:white;padding:12px;border-radius:14px;font:16px sans-serif;box-sizing:border-box';
+const screen=document.createElement('section');screen.style.cssText='position:fixed;inset:0;z-index:2147483646;background:#171717;color:white;padding:6vw;overflow:auto;font:clamp(22px,3vw,48px)/1.6 sans-serif;display:none';document.body.appendChild(screen);
+let ref, draft=[],connected=false;
+const status=document.createElement('div');status.textContent='AI 教學測試｜連線中';box.appendChild(status);
+const bar=document.createElement('div');bar.style.cssText='display:flex;gap:6px;margin-top:8px;flex-wrap:wrap';box.appendChild(bar);
+const preview=document.createElement('div');preview.hidden=true;box.appendChild(preview);
+function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='flex:1;padding:10px 6px;border:0;border-radius:8px;background:#087f80;color:white;font-weight:bold';b.addEventListener('click',fn);bar.appendChild(b);return b;}
+function render(){preview.replaceChildren();draft.forEach((s,i)=>{const l=document.createElement('label');l.style.cssText='display:block;margin:8px 0';const c=document.createElement('input');c.type='checkbox';c.checked=true;c.dataset.index=i;l.append(c,document.createTextNode(s));preview.appendChild(l);});preview.hidden=false;}
+async function publish(items){if(!ref||!connected){status.textContent='尚未連線，請稍候';return;}try{await ref.set({items:items,at:firebase.database.ServerValue.TIMESTAMP});status.textContent=items.length?'投放成功':'已清空投影';}catch(e){status.textContent='投放失敗：'+e.message;}}
+if(teacher){document.body.appendChild(box);button('AI 生成（測試）',()=>{draft=sample.slice();render();status.textContent='預存範例，非即時生成';});button('私人預覽',()=>{preview.hidden=!preview.hidden;});button('一鍵投放',()=>{const items=[...preview.querySelectorAll('input:checked')].map(c=>draft[Number(c.dataset.index)]);if(items.length)publish(items);else status.textContent='請先生成並勾選答案';});button('清空',()=>publish([]));}
+let tries=0;const t=setInterval(()=>{if(!window.firebase?.apps?.length){if(++tries>100){clearInterval(t);status.textContent='同步未啟動';}return;}clearInterval(t);const db=firebase.database();ref=db.ref('rooms/'+room+'/screen/aiLiveDemo');db.ref('.info/connected').on('value',s=>{connected=!!s.val();status.textContent=connected?'AI 教學測試｜已連線':'AI 教學測試｜未連線';});ref.on('value',s=>{if(teacher)return;const v=s.val(),items=v?.items;if(!Array.isArray(items)||!items.length){screen.style.display='none';return;}screen.replaceChildren();const h=document.createElement('h2');h.textContent='美人魚的意外';h.style.color='#ff7777';screen.appendChild(h);items.slice(0,10).forEach((x,i)=>{const p=document.createElement('p');p.textContent=(i+1)+'. '+String(x).slice(0,1000);screen.appendChild(p);});screen.style.display='block';},e=>{status.textContent='AI 同步失敗：'+e.message;});},200);
+box.addEventListener('click',e=>e.stopPropagation());screen.addEventListener('click',e=>e.stopPropagation());
+})();
+</script>
 </body></html>
