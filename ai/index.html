@@ -2193,7 +2193,9 @@ var b=document.getElementById('fsBack');if(b)b.onclick=function(){history.length
   /* 2026-12-01 四大類各一個下拉選單：影片｜文字｜虛構人物｜真實人物（原本的總選單藏起來，負責同步） */
   var CATS=[['影片',vid],['文字',txt],['虛構人物',pf],['真實人物',pr]];
   var cats=document.createElement('div');cats.className='bsCats';
-  var grp=function(l){var a=l.filter(function(c){return !c.dataset.g;}),f=l.filter(function(c){return c.dataset.g==='tf';}),t=l.filter(function(c){return c.dataset.g==='tk';});if(!f.length&&!t.length)return l.map(opt).join('');return '<optgroup label="精選故事（'+a.length+'）">'+a.map(opt).join('')+'</optgroup><optgroup label="童話（'+f.length+'）">'+f.map(opt).join('')+'</optgroup><optgroup label="知名故事（'+t.length+'）">'+t.map(opt).join('')+'</optgroup>';};
+  /* 2026-12-01 原本精選裡的童話、經典名篇也歸到對應分組（排在該組最前面） */
+  var MOVE={'小美人魚':'tf','三隻小豬':'tf','聖誕禮物':'tk','項鍊':'tk','一碗陽春麵':'tk','世界拼圖':'tk'};var gOf=function(c){return c.dataset.g||MOVE[c.textContent.replace(/^[▶文]/,'').trim()]||'';};
+  var grp=function(l){var a=l.filter(function(c){return !gOf(c);}),f=l.filter(function(c){return gOf(c)==='tf';}),t=l.filter(function(c){return gOf(c)==='tk';});if(!f.length&&!t.length)return l.map(opt).join('');return '<optgroup label="精選故事（'+a.length+'）">'+a.map(opt).join('')+'</optgroup><optgroup label="童話（'+f.length+'）">'+f.map(opt).join('')+'</optgroup><optgroup label="知名故事（'+t.length+'）">'+t.map(opt).join('')+'</optgroup>';};
   cats.innerHTML=CATS.map(function(c,k){return '<select class="bsCat" data-k="'+k+'" aria-label="'+c[0]+'"><option value="">'+c[0]+' '+c[1].length+'</option>'+(k===1?grp(c[1]):c[1].map(opt).join(''))+'</select>';}).join('');
   drop.style.display='none';drop.after(cats);
   var catSel=[].slice.call(cats.querySelectorAll('.bsCat'));
