@@ -1589,7 +1589,11 @@ html body .bsSel .bsPan .bsCol.bsPpl .bsColH{color:#C41F27;border-bottom-color:#
 /* 2026-12-01 欄位全螢幕 */
 .fsBtn{margin-left:auto;flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:2px solid rgba(255,255,255,.35);border-radius:10px;background:rgba(255,255,255,.08);color:#F5C518;cursor:pointer;padding:0}
 .fsBtn:hover,.fsBtn.on{background:#F5C518;color:#171717;border-color:#F5C518}
-.bsPick .fsBtn{margin-left:10px;align-self:center}
+.fsBtn.fsAbs{position:absolute;top:12px;right:12px;z-index:5;color:#C41F27;background:#FFFFFF;border-color:#E4DED5}
+.fsBtn.fsAbs.inCard{top:20px;right:80px;width:48px;height:48px}
+.fsBtn.fsAbs:hover,.fsBtn.fsAbs.on{background:#C41F27;color:#fff;border-color:#C41F27}
+.aiGrid>.bsShow{position:relative}
+#aiRun:not(.inPanel) .fsBtn.inCard,body.reader .fsBtn{display:none!important}
 html.fsL body #stage:has(> .slide.ai.v2.active) nav#aiTop,html.fsR body #stage:has(> .slide.ai.v2.active) nav#aiTop,html.fsL #fsbar,html.fsR #fsbar,html.fsL #aiWallNav,html.fsR #aiWallNav,html.fsL #aiQrBtn,html.fsR #aiQrBtn{display:none!important}
 /* 左欄全螢幕：字放大 */
 html.fsL #stage > .slide.ai.v2.active > .aiGrid > .aiH:not(.bsPick){font-size:40px!important}
@@ -2322,15 +2326,17 @@ document.addEventListener('mouseleave',hide);})();
  function mk(side){var b=document.createElement('button');b.type='button';b.className='fsBtn';b.dataset.side=side;b.title='這一欄全螢幕';b.setAttribute('aria-label','這一欄全螢幕');b.innerHTML=ICO;return b;}
  document.querySelectorAll('#stage > .slide.ai.v2 > .aiGrid').forEach(function(g){
   var h=g.querySelector(':scope>.aiH:not(.bsPick)');if(h)h.appendChild(mk('L'));
-  var pk=g.querySelector(':scope>.bsPick');if(pk)pk.appendChild(mk('R'));
+  var sh=g.querySelector(':scope>.bsShow');if(sh){var r=mk('R');r.classList.add('fsAbs');sh.appendChild(r);}
  });
+ /* 右欄：放在「② 你的故事」框右上角、× 的左邊（不會被右上角的交作品擋住） */
+ (function(){var c=document.querySelector('#aiRun .arCard');if(c&&!c.querySelector('.fsBtn')){var r=mk('R');r.classList.add('fsAbs','inCard');c.appendChild(r);}})();
  function refit(){var box=document.getElementById('aiRun');if(!box||!box.classList.contains('inPanel'))return;var sl=box.parentNode,show=sl&&sl.querySelector('.aiGrid>.bsShow');if(!show)return;
   var x=0,y=0,e=show;while(e&&e!==sl){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent;}
   box.style.left=x+'px';box.style.top=y+'px';box.style.width=show.offsetWidth+'px';box.style.height=show.offsetHeight+'px';}
  function set(side){H.classList.remove('fsL','fsR');if(side)H.classList.add('fs'+side);
   document.querySelectorAll('.fsBtn').forEach(function(b){var on=side&&b.dataset.side===side;b.innerHTML=on?OUT:ICO;b.title=on?'恢復原本畫面':'這一欄全螢幕';b.classList.toggle('on',!!on);});
   [0,60,250].forEach(function(t){setTimeout(refit,t);});}
- document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.fsBtn');if(!b)return;e.preventDefault();e.stopPropagation();
+ window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.fsBtn');if(!b)return;e.preventDefault();e.stopPropagation();
   var side=b.dataset.side,on=H.classList.contains('fs'+side);
   if(on){set(null);if(document.fullscreenElement)document.exitFullscreen().catch(function(){});}
   else{set(side);if(!document.fullscreenElement&&H.requestFullscreen)H.requestFullscreen().catch(function(){});}},true);
