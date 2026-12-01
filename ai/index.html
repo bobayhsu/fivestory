@@ -1565,11 +1565,19 @@ body.reader #fsbar .fb{width:min(9.6vw,48px);height:min(9.6vw,48px)}
 #stage > .slide.ai.v2 .aiGrid > .aiOrd.hot,#stage > .slide.ai.v2 .aiGrid > .aiOrd.hot:hover{color:#F5C518!important;background:#1E1C1A!important;border-color:#FFFFFF!important;box-shadow:none!important}
 #stage > .slide.ai.v2 .aiGrid > .aiOrd.hot span,#stage > .slide.ai.v2 .aiGrid > .aiOrd.hot b,#stage > .slide.ai.v2 .aiGrid > .aiOrd.hot i,#stage > .slide.ai.v2 .aiGrid > .aiOrd.hot small,#stage > .slide.ai.v2 .aiGrid > .aiOrd.hot::before,#stage > .slide.ai.v2 .aiGrid > .aiOrd.hot:hover span,#stage > .slide.ai.v2 .aiGrid > .aiOrd.hot:hover b,#stage > .slide.ai.v2 .aiGrid > .aiOrd.hot:hover i,#stage > .slide.ai.v2 .aiGrid > .aiOrd.hot:hover small{color:#F5C518!important}
 #stage > #ai-order.v2 .aiGrid > .aiOrd.hot span,#stage > #ai-order.v2 .aiGrid > .aiOrd.hot b,#stage > #ai-order.v2 .aiGrid > .aiOrd.hot i,#stage > #ai-order.v2 .aiGrid > .aiOrd.hot small,#stage > #ai-order.v2 .aiGrid > .aiOrd.hot::before,#stage > #ai-order.v2 .aiGrid > .aiOrd.hot:hover span,#stage > #ai-order.v2 .aiGrid > .aiOrd.hot:hover b,#stage > #ai-order.v2 .aiGrid > .aiOrd.hot:hover i,#stage > #ai-order.v2 .aiGrid > .aiOrd.hot:hover small{color:#F5C518!important}
-/* 2026-12-01 素材庫人物故事小標 */
-.bsPan .bsPpl{grid-column:1/-1;margin-top:6px}
-html body .bsSel .bsPan .bsCol.bsPpl .bsColL{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(128px,1fr))!important;gap:6px 8px!important}
-.bsPan .bsPpl .bsColH.bsSub{margin-top:10px;font-size:19px;border-bottom:2px solid #D9D2C7;color:#C41F27}
-.bsPan .bsPpl button{font-size:19px}
+/* 2026-12-01 素材庫四欄：影片｜文字｜虛構人物｜真實人物，一眼看完 */
+html body .bsSel .bsPan{max-width:none!important;grid-template-columns:1.45fr .8fr 1fr 1fr!important;gap:0 22px!important;padding:16px 20px!important;overflow-y:auto}
+html body .bsSel .bsPan .bsColH{font-size:21px;padding-bottom:5px;margin-bottom:8px}
+html body .bsSel .bsPan .bsColH small{font-size:14px}
+html body .bsSel .bsPan .mic .bsColL{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important}
+html body .bsSel .bsPan .mic button{min-height:0!important}
+html body .bsSel .bsPan .mic button .vName{font-size:13px;padding:4px 6px 5px}
+html body .bsSel .bsPan .mic button::before{width:20px;height:20px;font-size:11px;left:5px;top:5px}
+html body .bsSel .bsPan .bsCol:not(.mic):not(.bsPpl) .bsColL{grid-template-columns:1fr!important;gap:5px!important}
+html body .bsSel .bsPan .bsCol:not(.mic) button{font-size:18px!important;padding:4px 9px!important;border-radius:8px}
+html body .bsSel .bsPan .bsCol.bsPpl .bsColL{display:grid!important;grid-template-columns:1fr 1fr!important;gap:5px 6px!important}
+html body .bsSel .bsPan .bsCol.bsPpl{border-left:2px dashed #E4DED5;padding-left:18px}
+html body .bsSel .bsPan .bsCol.bsPpl .bsColH{color:#C41F27;border-bottom-color:#C41F27}
 .bsPRow{display:none!important}
 </style></head>
 <body>
@@ -2160,12 +2168,13 @@ var b=document.getElementById('fsBack');if(b)b.onclick=function(){history.length
   var col=function(t,list,cls){var body=cls==='mic'?list.map(thumb).join(''):list.map(function(c){return '<button type="button"'+(c.classList.contains('bsM')?' class="m"':'')+' data-v="'+c.dataset.bs+'">'+nm(c)+'</button>';}).join('');return '<div class="bsCol '+(cls||'')+'"><div class="bsColH">'+t+'</div><div class="bsColL">'+body+'</div></div>';};
   var pan=document.createElement('div');pan.className='bsPan';pan.setAttribute('role','dialog');pan.setAttribute('aria-label','選一個練習故事');
   var btns=function(l){return l.map(function(c){return '<button type="button" data-v="'+c.dataset.bs+'">'+nm(c)+'</button>';}).join('');};
-  pan.innerHTML=col('影片素材庫<small>（'+vid.length+' 部，點縮圖可播放）</small>',vid,'mic')+'<div class="bsCol"><div class="bsColH">文字</div><div class="bsColL">'+txt.map(function(c){return '<button type="button"'+(c.classList.contains('bsM')?' class="m"':'')+' data-v="'+c.dataset.bs+'">'+nm(c)+'</button>';}).join('')+'</div></div>'+
-   '<div class="bsCol bsPpl"><div class="bsColH">人物故事<small>（來自說書人版，每則七句＝靶心人七步）</small></div>'+
-   '<div class="bsColH bsSub">虛構人物<small>（'+pf.length+'）</small></div><div class="bsColL">'+btns(pf)+'</div>'+
-   '<div class="bsColH bsSub">真實人物<small>（'+pr.length+'）</small></div><div class="bsColL">'+btns(pr)+'</div></div>';
+  pan.innerHTML=col('影片<small>（'+vid.length+'，點縮圖可播放）</small>',vid,'mic')+'<div class="bsCol"><div class="bsColH">文字</div><div class="bsColL">'+txt.map(function(c){return '<button type="button"'+(c.classList.contains('bsM')?' class="m"':'')+' data-v="'+c.dataset.bs+'">'+nm(c)+'</button>';}).join('')+'</div></div>'+
+   '<div class="bsCol bsPpl"><div class="bsColH">虛構人物<small>（'+pf.length+'）</small></div><div class="bsColL">'+btns(pf)+'</div></div>'+
+   '<div class="bsCol bsPpl"><div class="bsColH">真實人物<small>（'+pr.length+'）</small></div><div class="bsColL">'+btns(pr)+'</div></div>';
   wrap.appendChild(pan);
-  function panOpen(){pan.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.v===drop.value);});wrap.classList.add('panOn');}
+  function panFit(){var sl=wrap.closest('.slide');if(!sl)return;var sr=sl.getBoundingClientRect(),wr=wrap.getBoundingClientRect(),k=sr.width/sl.offsetWidth||1;
+   pan.style.left=((sr.left-wr.left)/k+22)+'px';pan.style.width=(sl.offsetWidth-44)+'px';pan.style.maxHeight=((sr.bottom-wr.bottom)/k-26)+'px';}
+  function panOpen(){panFit();pan.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.v===drop.value);});wrap.classList.add('panOn');}
   function panClose(){wrap.classList.remove('panOn');}
   var big=function(){return !document.body.classList.contains('reader');};
   drop.addEventListener('mousedown',function(e){if(!big())return;e.preventDefault();e.stopPropagation();wrap.classList.contains('panOn')?panClose():panOpen();});
