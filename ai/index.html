@@ -1565,6 +1565,13 @@ body.reader #fsbar .fb{width:min(9.6vw,48px);height:min(9.6vw,48px)}
 #stage > .slide.ai.v2 .aiGrid > .aiOrd.hot,#stage > .slide.ai.v2 .aiGrid > .aiOrd.hot:hover{color:#F5C518!important;background:#1E1C1A!important;border-color:#FFFFFF!important;box-shadow:none!important}
 #stage > .slide.ai.v2 .aiGrid > .aiOrd.hot span,#stage > .slide.ai.v2 .aiGrid > .aiOrd.hot b,#stage > .slide.ai.v2 .aiGrid > .aiOrd.hot i,#stage > .slide.ai.v2 .aiGrid > .aiOrd.hot small,#stage > .slide.ai.v2 .aiGrid > .aiOrd.hot::before,#stage > .slide.ai.v2 .aiGrid > .aiOrd.hot:hover span,#stage > .slide.ai.v2 .aiGrid > .aiOrd.hot:hover b,#stage > .slide.ai.v2 .aiGrid > .aiOrd.hot:hover i,#stage > .slide.ai.v2 .aiGrid > .aiOrd.hot:hover small{color:#F5C518!important}
 #stage > #ai-order.v2 .aiGrid > .aiOrd.hot span,#stage > #ai-order.v2 .aiGrid > .aiOrd.hot b,#stage > #ai-order.v2 .aiGrid > .aiOrd.hot i,#stage > #ai-order.v2 .aiGrid > .aiOrd.hot small,#stage > #ai-order.v2 .aiGrid > .aiOrd.hot::before,#stage > #ai-order.v2 .aiGrid > .aiOrd.hot:hover span,#stage > #ai-order.v2 .aiGrid > .aiOrd.hot:hover b,#stage > #ai-order.v2 .aiGrid > .aiOrd.hot:hover i,#stage > #ai-order.v2 .aiGrid > .aiOrd.hot:hover small{color:#F5C518!important}
+/* 2026-12-01 四個下拉選單 */
+.bsCats{flex:1;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.bsCat{min-width:0;font:800 21px/1.2 'Noto Sans TC',Arial,sans-serif;color:#1E1C1A;background:#FBF8F3;border:3px solid transparent;border-radius:12px;padding:9px 6px 9px 10px;cursor:pointer;text-overflow:ellipsis}
+.bsCat:hover{outline:3px solid #C41F27}
+.bsCat.on{background:#FDF1F0;border-color:#C41F27;color:#C41F27}
+.bsCat option{font-size:24px;font-weight:700;color:#1E1C1A;background:#fff}
+#reader .bsCats{grid-template-columns:repeat(2,minmax(0,1fr))}
 /* 2026-12-01 素材庫四欄：影片｜文字｜虛構人物｜真實人物，一眼看完 */
 html body .bsSel .bsPan{max-width:none!important;grid-template-columns:1.45fr .8fr 1fr 1fr!important;gap:0 22px!important;padding:16px 20px!important;overflow-y:auto}
 html body .bsSel .bsPan .bsColH{font-size:21px;padding-bottom:5px;margin-bottom:8px}
@@ -2162,6 +2169,15 @@ var b=document.getElementById('fsBack');if(b)b.onclick=function(){history.length
   var own=document.createElement('button');own.type='button';own.className='bsOwn2';own.textContent='✎ 自己寫';own.title='自己打字、貼上文字故事或 YouTube 網址';
   pk.insertBefore(own,pk.firstChild);pk.insertBefore(wrap,pk.firstChild);
   var drop=wrap.querySelector('.bsDrop');
+  /* 2026-12-01 四大類各一個下拉選單：影片｜文字｜虛構人物｜真實人物（原本的總選單藏起來，負責同步） */
+  var CATS=[['影片',vid],['文字',txt],['虛構人物',pf],['真實人物',pr]];
+  var cats=document.createElement('div');cats.className='bsCats';
+  cats.innerHTML=CATS.map(function(c,k){return '<select class="bsCat" data-k="'+k+'" aria-label="'+c[0]+'"><option value="">'+c[0]+' '+c[1].length+'</option>'+c[1].map(opt).join('')+'</select>';}).join('');
+  drop.style.display='none';drop.after(cats);
+  var catSel=[].slice.call(cats.querySelectorAll('.bsCat'));
+  function catSync(v){catSel.forEach(function(x){var has=v!==''&&!!x.querySelector('option[value="'+v+'"]');x.value=has?v:'';x.classList.toggle('on',has);});}
+  catSel.forEach(function(x){x.addEventListener('change',function(){var v=x.value;catSync(v);drop.value=v;drop.dispatchEvent(new Event('change'));});x.addEventListener('mousedown',function(e){e.stopPropagation();});});
+  setInterval(function(){var a=document.activeElement;if(catSel.indexOf(a)<0)catSync(drop.value);},300);
   /* 2026-11-17 點選單改開大面板：影片｜微電影｜文字 三欄並排（原本的 select 保留，負責顯示與同步） */
   var nm=function(c){return c.textContent.replace(/^[▶文]/,'').trim();};
   var thumb=function(c){var f=(window.__bsFilms||[])[+c.dataset.bs],id=f&&((f[1].match(/[?&]v=([\w-]{11})/)||[])[1]);return '<button type="button" data-v="'+c.dataset.bs+'">'+(id?'<img src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" alt="" loading="lazy">':'')+'<span class="vName">'+nm(c)+'</span></button>';};
@@ -2174,7 +2190,7 @@ var b=document.getElementById('fsBack');if(b)b.onclick=function(){history.length
   wrap.appendChild(pan);
   function panFit(){var sl=wrap.closest('.slide');if(!sl)return;var sr=sl.getBoundingClientRect(),wr=wrap.getBoundingClientRect(),k=sr.width/sl.offsetWidth||1;
    pan.style.left=((sr.left-wr.left)/k+22)+'px';pan.style.width=(sl.offsetWidth-44)+'px';pan.style.maxHeight=((sr.bottom-wr.bottom)/k-26)+'px';}
-  function panOpen(){panFit();pan.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.v===drop.value);});wrap.classList.add('panOn');}
+  function panOpen(){return;panFit();pan.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.v===drop.value);});wrap.classList.add('panOn');}
   function panClose(){wrap.classList.remove('panOn');}
   var big=function(){return !document.body.classList.contains('reader');};
   drop.addEventListener('mousedown',function(e){if(!big())return;e.preventDefault();e.stopPropagation();wrap.classList.contains('panOn')?panClose():panOpen();});
