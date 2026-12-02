@@ -1758,6 +1758,14 @@ html.fsL #aiClassTools,html.fsR #aiClassTools{display:none!important}
 #stage > #ai-bullseye.v2 > .aiGrid,html.fsL #stage > #ai-bullseye.v2.active > .aiGrid{grid-template-rows:repeat(8,minmax(0,1fr))!important}
 #stage > #ai-bullseye.v2 .aiGrid > .aiH:first-child{margin-top:0!important}
 #stage > #ai-bullseye.v2 .aiGrid > .aiH:first-child,#stage > #ai-bullseye.v2 .aiGrid > .aiC{height:100%!important;min-height:0;display:flex;align-items:center!important;align-self:stretch!important}
+/* 故事工具各單元套用相同列寬、標題高度與垂直對齊。 */
+#stage > :is(#ai-order,#ai-compare,#ai-merge).v2 > .aiGrid,html.fsL #stage > :is(#ai-order,#ai-compare,#ai-merge).v2.active > .aiGrid{grid-template-rows:repeat(8,minmax(0,1fr))!important}
+#stage > #ai-filter.v2 > .aiGrid,html.fsL #stage > #ai-filter.v2.active > .aiGrid{grid-template-rows:minmax(0,1fr) minmax(0,7fr)!important}
+#stage > :is(#ai-order,#ai-filter,#ai-compare,#ai-merge).v2 .aiGrid > .aiH:first-child{width:100%;height:100%!important;min-width:0;min-height:0;margin-top:0!important;display:flex;align-items:center!important;align-self:stretch!important;justify-self:stretch;box-sizing:border-box;font-size:30px!important}
+#stage > :is(#ai-order,#ai-filter,#ai-compare,#ai-merge).v2 .aiGrid > .aiH .unitName{font-size:32px;display:inline-flex;align-items:center}
+#stage > #ai-merge.v2 .aiGrid > .aiH:first-child{font-size:24px!important;letter-spacing:0!important}
+#stage > :is(#ai-order,#ai-compare,#ai-merge).v2 .aiGrid > :is(.aiC,.aiOrd){width:100%;height:100%!important;min-width:0;min-height:0;align-items:center!important;align-content:center!important;align-self:stretch!important;justify-self:stretch;box-sizing:border-box}
+#stage > #ai-filter.v2 .aiGrid > .aiPlots{width:100%;min-width:0;min-height:0;align-self:stretch;justify-self:stretch;box-sizing:border-box}
 html.fsL #stage > .slide.ai.v2.active > .aiGrid > .aiH:not(.bsPick){margin-top:0!important}
 #aiStoryTools{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:9992;display:flex;align-items:center;font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif}
 #aiStoryToggle{border:1px solid #6E6250;border-left:0;border-radius:0 10px 10px 0;background:#292521;color:#F5C518;font:800 14px/1.25 'Noto Sans TC',sans-serif;padding:12px 8px;cursor:pointer;box-shadow:0 4px 14px #0004;writing-mode:vertical-rl;letter-spacing:2px}
