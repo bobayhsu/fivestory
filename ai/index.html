@@ -2078,7 +2078,7 @@ var b=document.getElementById('fsBack');if(b)b.onclick=function(){history.length
  function full(){return ta.value.trim();}
  function editorStory(){var nm=FILMS.map(function(f){return f[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}).join('|');var m=ta.value.match(new RegExp('\\n\\n(?:我的故事|'+nm+'|Giving|Violinist|Snake|Woodpecker|Christmas|Puzzle|Star|Titus|Fish|Leave me|【我的故事】|【《[^】]+》】)\\n'));return m?ta.value.slice(m.index+m[0].length):'';}
  function compose(storyText){var t=TASKS[cur];if(!t)return '';refreshSel();var yt=YT.test(storyText);
-  var pre=yt?'我給你的是一支 YouTube 影片網址。請先看這支影片（畫面、聲音或字幕），把影片裡的故事用靶心人七步（目標、阻礙、努力、結果、意外、轉彎、結局）整理出來，再做下面的任務。\n如果你看不到影片內容，請直接告訴我「我看不到這支影片」，不要根據標題、說明欄或網址猜測內容。\n\n':'';
+  var pre=yt?'我給你的是一支 YouTube 影片網址。請先看這支影片（畫面、聲音或字幕），再依照下方任務分析。\n如果你看不到影片內容，請直接告訴我「我看不到這支影片」，不要根據標題、說明欄或網址猜測內容。\n\n':'';
   return '請用繁體中文回答。\n'+pre+t.p(opt[cur]||(t.opts&&t.opts[0])||'',storyText||'');}
  function setStory(storyText){ta.value=compose(storyText||'');ytUI();paintPrompt();if(typeof v2own!=='undefined')v2own.value=storyText||'';if(typeof v2mini_==='function')v2mini_();}
  function ytUI(){var yt=isYT();box.classList.toggle('yt',yt);renderPromptVideo();}
@@ -2127,7 +2127,7 @@ var b=document.getElementById('fsBack');if(b)b.onclick=function(){history.length
   else if(ai==='gemini')url='https://gemini.google.com/app';
   else if(ai==='meta')url='https://www.meta.ai/?q='+q;
   if(url){var w=null;try{w=window.open(url,'_blank','noopener');}catch(_){}
-   if(ai==='gemini')msg(ok?'已複製！在 Gemini 的輸入框貼上，按送出。':'已打開 Gemini，請直接複製上方輸入框的提示詞。',!ok);
+   if(ai==='gemini')msg(ok?'已複製目前的提示詞。到 Gemini 後請先按 Ctrl+A 清除舊文字，再按 Ctrl+V 貼上。':'已打開 Gemini，請先清除舊文字，再複製並貼上上方的完整提示詞。',!ok);
    else if(isYT())msg('注意：'+({chatgpt:'ChatGPT',claude:'Claude',meta:'Meta AI'}[ai])+' 看不到影片，可能會亂編，建議改按 Gemini。',true);
    else msg('已打開 '+({chatgpt:'ChatGPT',claude:'Claude',meta:'Meta AI'}[ai])+'，按送出就開始。'+(ok?'（也已複製，沒帶過去就直接貼上）':''));
   }else msg(ok?'已複製！貼到任何一個 AI 都可以。':'複製失敗，請直接複製上方輸入框的提示詞。',!ok);
