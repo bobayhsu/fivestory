@@ -1745,6 +1745,27 @@ html.fsR #stage > .slide.ai.v2.active > .aiGrid > .bsPick,html.fsR #stage > .sli
 #aiClassPanel #aiWallNav a:last-child{background:#F1ECE4!important;color:#24211E!important}
 #aiClassPanel .aiClassArrow{text-align:center;color:#F5C518;font-size:18px;line-height:18px}
 html.fsL #aiClassTools,html.fsR #aiClassTools{display:none!important}
+/* 單元導覽收進左側書籤；指令預設收合。 */
+#stage:has(> .slide.ai.v2.active) #aiTop{display:none!important}
+#stage > .slide.ai.v2 > .aiGrid > .aiH:first-child{margin-top:70px!important}
+#stage > .slide.ai.v2::after{top:90px!important}
+#stage > .slide.ai.v2 .aiGrid > .aiH .unitName{font-size:26px;font-weight:900;color:#1E1C1A;background:#F5C518;border-radius:7px;padding:5px 10px;margin-right:12px;white-space:nowrap}
+html.fsL #stage > .slide.ai.v2.active > .aiGrid > .aiH:not(.bsPick){margin-top:0!important}
+#aiStoryTools{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:9992;display:flex;align-items:center;font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif}
+#aiStoryToggle{border:1px solid #6E6250;border-left:0;border-radius:0 10px 10px 0;background:#292521;color:#F5C518;font:800 14px/1.25 'Noto Sans TC',sans-serif;padding:12px 8px;cursor:pointer;box-shadow:0 4px 14px #0004;writing-mode:vertical-rl;letter-spacing:2px}
+#aiStoryToggle:hover,#aiStoryToggle[aria-expanded="true"]{background:#F5C518;color:#1E1C1A}
+#aiStoryPanel{order:2;width:148px;padding:10px;background:#292521;border:1px solid #6E6250;border-radius:0 12px 12px 0;box-shadow:0 8px 24px #0005}
+#aiStoryPanel[hidden]{display:none!important}
+#aiStoryPanel button{display:block;width:100%;margin:4px 0;padding:10px 8px;border:1px solid #D9D1C5;border-radius:8px;background:#F1ECE4;color:#24211E;font:800 15px 'Noto Sans TC',sans-serif;cursor:pointer}
+#aiStoryPanel button[aria-current="page"]{background:#F5C518;border-color:#F5C518}
+html.fsL #aiStoryTools,html.fsR #aiStoryTools,body.reader #aiStoryTools{display:none!important}
+#aiRun.v2.inPanel .arMini{padding:6px 12px!important}
+#aiRun.v2.inPanel .arMiniT,#aiRun.v2.inPanel .arMiniE{display:none!important}
+#aiRun.v2.inPanel.prompt-expanded .arMiniT,#aiRun.v2.inPanel.prompt-expanded .arMiniE{display:block!important}
+#aiRun.v2.inPanel.pedit .arMiniE{display:block!important}
+#aiRun.v2.inPanel .arMiniToggle{order:2;margin-left:auto;border:1px solid #D3CBBF;border-radius:8px;padding:6px 12px;background:#FBF9F6;color:#514A42;font:800 17px 'Noto Sans TC',sans-serif;cursor:pointer}
+#aiRun.v2.inPanel.prompt-expanded .arMiniE{order:3;margin-left:0}
+#aiRun.v2.inPanel.prompt-expanded .arMiniT{order:4;display:-webkit-box!important}
 /* 整頁全螢幕入口。 */
 #aiPageZoom{display:inline-grid;place-items:center;width:44px;height:44px;border:2px solid rgba(255,255,255,.35);border-radius:10px;cursor:pointer;padding:0}
 #aiPageZoom:hover,#aiPageZoom.on{background:#F5C518;color:#171717}
@@ -2203,7 +2224,8 @@ var b=document.getElementById('fsBack');if(b)b.onclick=function(){history.length
   if(videoLink){e.preventDefault();playPromptVideo(videoLink.getAttribute('data-video-url'));return;}
   if(e.target===box){close();return;}
   var b=e.target.closest('button');if(!b)return;e.preventDefault();
-  if(b.dataset.act==='editp'){box.classList.toggle('pedit');b.textContent=box.classList.contains('pedit')?'收起':'修改指令';if(!box.classList.contains('pedit'))v2own.value=editorStory();setTimeout(function(){try{(box.classList.contains('pedit')?ta:v2own).focus();}catch(_){}},30);}
+  if(b.dataset.act==='toggleprompt'){var expanded=!box.classList.contains('prompt-expanded');box.classList.toggle('prompt-expanded',expanded);b.textContent=expanded?'收合指令 ▴':'查看指令 ▾';b.setAttribute('aria-expanded',String(expanded));}
+  else if(b.dataset.act==='editp'){box.classList.toggle('pedit');b.textContent=box.classList.contains('pedit')?'收起':'修改指令';if(!box.classList.contains('pedit'))v2own.value=editorStory();setTimeout(function(){try{(box.classList.contains('pedit')?ta:v2own).focus();}catch(_){}},30);}
   else if(b.dataset.act==='playstory'){var source=(v2on()?v2own.value:editorStory()).trim(),url=(source.match(/https?:\/\/[^\s<]+/i)||[])[0]||source;playPromptVideo(url);}
   else if(b.dataset.act==='close')close();
   else if(b.dataset.act==='filmplay'){var F=FILMS[+b.dataset.film]||FILMS[0];
@@ -2492,6 +2514,23 @@ document.addEventListener('mouseleave',hide);})();
  qr.addEventListener('click',function(){setOpen(false);});
  document.addEventListener('click',function(e){if(!drawer.contains(e.target))setOpen(false);});
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden){setOpen(false);toggle.focus();}});
+})();</script>
+<script>/* 左側故事工具及可收合的指令摘要。 */
+(function(){
+ var nav=document.getElementById('aiTop'),stage=document.getElementById('stage'),run=document.getElementById('aiRun');if(!nav||!stage||!run)return;
+ var drawer=document.createElement('div');drawer.id='aiStoryTools';
+ var toggle=document.createElement('button');toggle.id='aiStoryToggle';toggle.type='button';toggle.textContent='故事工具 ›';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','aiStoryPanel');
+ var panel=document.createElement('div');panel.id='aiStoryPanel';panel.hidden=true;
+ nav.querySelectorAll('.sd:not(.sdHome)').forEach(function(item){var id=item.dataset.go,name=item.textContent.trim(),section=document.getElementById(id),heading=section&&section.querySelector('.aiGrid > .aiH:not(.bsPick)');
+  if(heading){var label=document.createElement('span');label.className='unitName';label.textContent=name;heading.insertBefore(label,heading.firstChild);}
+  var b=document.createElement('button');b.type='button';b.textContent=name;b.dataset.go=id;b.addEventListener('click',function(e){e.stopPropagation();setOpen(false);item.click();});panel.appendChild(b);
+ });
+ drawer.appendChild(toggle);drawer.appendChild(panel);document.body.appendChild(drawer);
+ function setOpen(open){panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'收合 ‹':'故事工具 ›';}
+ function sync(){var active=stage.querySelector(':scope > .slide.ai.v2.active');drawer.style.display=active?'':'none';panel.querySelectorAll('button').forEach(function(b){if(active&&b.dataset.go===active.id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(!active)setOpen(false);}
+ toggle.addEventListener('click',function(e){e.stopPropagation();setOpen(panel.hidden);});document.addEventListener('click',function(e){if(!drawer.contains(e.target))setOpen(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden){setOpen(false);toggle.focus();}});
+ new MutationObserver(sync).observe(stage,{subtree:true,attributes:true,attributeFilter:['class']});sync();
+ var mini=run.querySelector('.arMini');if(mini){var t=document.createElement('button');t.type='button';t.className='arMiniToggle';t.dataset.act='toggleprompt';t.textContent='查看指令 ▾';t.setAttribute('aria-expanded','false');mini.appendChild(t);}
 })();</script>
 <script>/* 整頁全螢幕 */
 (function(){
