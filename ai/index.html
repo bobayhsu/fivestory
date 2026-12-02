@@ -1766,6 +1766,14 @@ html.fsL #aiStoryTools,html.fsR #aiStoryTools,body.reader #aiStoryTools{display:
 #aiRun.v2.inPanel .arMiniToggle{order:2;margin-left:auto;border:1px solid #D3CBBF;border-radius:8px;padding:6px 12px;background:#FBF9F6;color:#514A42;font:800 17px 'Noto Sans TC',sans-serif;cursor:pointer}
 #aiRun.v2.inPanel.prompt-expanded .arMiniE{order:3;margin-left:0}
 #aiRun.v2.inPanel.prompt-expanded .arMiniT{order:4;display:-webkit-box!important}
+/* 兩個工具書籤放在主內容右緣，略微疊在內容框上。 */
+#aiStoryTools,#aiClassTools{left:auto;right:var(--tool-edge,40px);flex-direction:row-reverse}
+#aiStoryTools{top:calc(50% - 80px)}
+#aiClassTools{top:calc(50% + 80px)}
+#aiStoryTools:has(#aiStoryToggle[aria-expanded="true"]),#aiClassTools:has(#aiClassToggle[aria-expanded="true"]){z-index:9993}
+#aiStoryToggle,#aiClassToggle{font-size:17px;line-height:1.25;padding:15px 10px;border:1px solid #6E6250;border-radius:10px 0 0 10px}
+#aiStoryPanel,#aiClassPanel{order:0;width:160px;border-radius:12px 0 0 12px}
+#aiStoryPanel button,#aiClassPanel #aiWallNav a,#aiClassPanel #aiQrBtn{font-size:16px!important}
 /* 整頁全螢幕入口。 */
 #aiPageZoom{display:inline-grid;place-items:center;width:44px;height:44px;border:2px solid rgba(255,255,255,.35);border-radius:10px;cursor:pointer;padding:0}
 #aiPageZoom:hover,#aiPageZoom.on{background:#F5C518;color:#171717}
@@ -1876,7 +1884,7 @@ body.reader #aiPageZoom,html.fsL #aiPageZoom,html.fsR #aiPageZoom{display:none!i
  var stage=document.getElementById('stage'),slides=[].slice.call(document.querySelectorAll('#stage > .slide')),cur=0;
  
  var listeners=[];
- function fit(){var vw=document.documentElement.clientWidth||innerWidth,vh=document.documentElement.clientHeight||innerHeight,m=embedded?0:24,sideBar=(document.documentElement.classList.contains('fsL')||document.documentElement.classList.contains('fsR'))?0:84;var s=Math.min(Math.max(1,vw-sideBar-m)/1920,(vh-m)/1080);stage.style.top='50%';stage.style.left='calc(50% - '+(sideBar/2)+'px)';stage.style.transform='translate(-50%,-50%) scale('+s+')';}
+ function fit(){var vw=document.documentElement.clientWidth||innerWidth,vh=document.documentElement.clientHeight||innerHeight,m=embedded?0:24,sideBar=(document.documentElement.classList.contains('fsL')||document.documentElement.classList.contains('fsR'))?0:84;var s=Math.min(Math.max(1,vw-sideBar-m)/1920,(vh-m)/1080);stage.style.top='50%';stage.style.left='calc(50% - '+(sideBar/2)+'px)';stage.style.transform='translate(-50%,-50%) scale('+s+')';document.documentElement.style.setProperty('--tool-edge',Math.max(0,vw-stage.getBoundingClientRect().right+40)+'px');}
  addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,250);});fit();
  document.addEventListener('fullscreenchange',function(){setTimeout(fit,0);});
  new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
