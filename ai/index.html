@@ -2625,5 +2625,56 @@ document.addEventListener('mouseleave',hide);})();
  new MutationObserver(function(){if(H.classList.contains('fsL')||H.classList.contains('fsR'))[0,60].forEach(function(t){setTimeout(refit,t);});}).observe(document.getElementById('stage'),{subtree:true,attributes:true,attributeFilter:['class']});
  addEventListener('resize',function(){setTimeout(refit,60);});
 })();</script>
+<style>
+/* 故事素材庫與撲克牌選單 */
+#stage > .slide.ai.v2 .bsPick .bsSel{display:none!important}
+.pokerChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:1;min-width:0}
+.pokerChoices select{width:100%;min-width:0;height:58px;border:2px solid #e4ded5;border-radius:10px;background:#fffaf3;color:#211e1b;font:900 30px/1 'Noto Sans TC',sans-serif;text-align:center;cursor:pointer}
+.pokerChoices select.redSuit{color:#c41f27}
+#aiLibraryTools{position:fixed;left:auto;right:var(--tool-edge,40px);top:50%;transform:translateY(-50%);z-index:9992;display:flex;flex-direction:row-reverse;align-items:center;font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif}
+#aiLibraryToggle{border:1px solid #6E6250;border-radius:10px 0 0 10px;background:#292521;color:#F5C518;font:800 17px/1.25 'Noto Sans TC',sans-serif;padding:15px 10px;cursor:pointer;box-shadow:0 4px 14px #0004;writing-mode:vertical-rl;letter-spacing:2px}
+#aiLibraryToggle:hover,#aiLibraryToggle[aria-expanded="true"]{background:#F5C518;color:#1E1C1A}
+#aiLibraryPanel{width:210px;padding:12px;background:#292521;border:1px solid #6E6250;border-radius:12px 0 0 12px;box-shadow:0 8px 24px #0005}
+#aiLibraryPanel[hidden]{display:none!important}
+#aiLibraryPanel label{display:block;color:#F5C518;font-weight:800;font-size:14px;margin:4px 0}
+#aiLibraryPanel select{display:block;width:100%;height:40px;border:1px solid #ded6cc;border-radius:7px;background:#F1ECE4;color:#24211E;font:700 16px 'Noto Sans TC',sans-serif;padding:0 8px;margin-bottom:8px}
+#aiStoryTools{top:calc(50% - 128px)}
+#aiClassTools{top:calc(50% + 128px)}
+#aiLibraryTools:has(#aiLibraryToggle[aria-expanded="true"]){z-index:9993}
+html.fsL #aiLibraryTools,body.reader #aiLibraryTools{display:none!important}
+</style>
+<script>
+/* 側欄沿用各單元原有的故事選擇邏輯；撲克牌目前只提供選牌。 */
+(function(){
+ var stage=document.getElementById('stage');if(!stage)return;
+ var suits=[['♠','黑桃'],['♥','紅心'],['♦','方塊'],['♣','梅花']],ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],chosen=['A','A','A','A'];
+ var all=[];
+ document.querySelectorAll('#stage > .slide.ai.v2 .bsPick').forEach(function(pk){
+  var row=document.createElement('div');row.className='pokerChoices';
+  suits.forEach(function(s,i){var select=document.createElement('select');select.setAttribute('aria-label',s[1]+'撲克牌');if(i===1||i===2)select.className='redSuit';
+   ranks.forEach(function(rank){var option=document.createElement('option');option.value=rank;option.textContent=s[0]+' '+rank;select.appendChild(option);});
+   select.addEventListener('change',function(){chosen[i]=select.value;all.forEach(function(group){group[i].value=chosen[i];});});
+   row.appendChild(select);
+  });
+  all.push([].slice.call(row.querySelectorAll('select')));pk.insertBefore(row,pk.querySelector('.bsOwn2'));
+ });
+ var drawer=document.createElement('div');drawer.id='aiLibraryTools';
+ var toggle=document.createElement('button');toggle.id='aiLibraryToggle';toggle.type='button';toggle.textContent='故事素材庫 ›';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','aiLibraryPanel');
+ var panel=document.createElement('div');panel.id='aiLibraryPanel';panel.hidden=true;drawer.appendChild(toggle);drawer.appendChild(panel);document.body.appendChild(drawer);
+ function setOpen(open){
+  if(open){
+   panel.replaceChildren();
+   var active=stage.querySelector(':scope > .slide.ai.v2.active'), cats=active&&active.querySelectorAll('.bsPick .bsCat');
+   if(cats)cats.forEach(function(original){var label=document.createElement('label');label.textContent=original.getAttribute('aria-label');var copy=original.cloneNode(true);copy.value=original.value;copy.addEventListener('change',function(){original.value=copy.value;original.dispatchEvent(new Event('change'));setOpen(false);});label.appendChild(copy);panel.appendChild(label);});
+  }
+  panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'收合 ‹':'故事素材庫 ›';
+ }
+ function sync(){var active=stage.querySelector(':scope > .slide.ai.v2.active');drawer.style.display=active?'':'none';if(!active||!panel.hidden)setOpen(false);}
+ toggle.addEventListener('click',function(e){e.stopPropagation();setOpen(panel.hidden);});
+ document.addEventListener('click',function(e){if(!drawer.contains(e.target)&&!panel.hidden)setOpen(false);});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden){setOpen(false);toggle.focus();}});
+ new MutationObserver(sync).observe(stage,{childList:false,attributes:true,subtree:true,attributeFilter:['class']});sync();
+})();
+</script>
 </body>
 </html>
