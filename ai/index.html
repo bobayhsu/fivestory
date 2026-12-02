@@ -1731,6 +1731,20 @@ html.fsR #stage > .slide.ai.v2.active > .aiGrid > .bsPick,html.fsR #stage > .sli
 #stage > .slide.ai.v2 .aiGrid > .aiC.cmp > b,#stage > .slide.ai.v2 .aiGrid > .aiC.cmp .cL,#stage > .slide.ai.v2 .aiGrid > .aiC.cmp .cR,#stage > #ai-order.v2 .aiGrid > .aiOrd:not(.hot) span,#stage > #ai-order.v2 .aiGrid > .aiOrd:not(.hot) b,#stage > #ai-filter.v2 .aiGrid .aiPlots .pl:not(.hot) i{color:#24211E!important}
 #stage > #ai-order.v2 .aiGrid > .aiOrd:not(.hot) i,#stage > #ai-order.v2 .aiGrid > .aiOrd:not(.hot) small{color:#56514B!important}
 #stage > .slide.ai.v2 .aiGrid > .aiC.cmp:hover,#stage > #ai-order.v2 .aiGrid > .aiOrd:not(.hot):hover,#stage > #ai-filter.v2 .aiGrid .aiPlots .pl:not(.hot):hover{background:#F1ECE4!important;border-color:#C41F27!important}
+/* 可收合的課堂工具抽屜。 */
+#aiClassTools{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:9992;display:flex;align-items:center;font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif}
+#aiClassToggle{border:1px solid #6E6250;border-right:0;border-radius:10px 0 0 10px;background:#292521;color:#F5C518;font:800 14px/1.25 'Noto Sans TC',sans-serif;padding:12px 8px;cursor:pointer;box-shadow:0 4px 14px #0004;writing-mode:vertical-rl;letter-spacing:2px}
+#aiClassToggle:hover,#aiClassToggle[aria-expanded="true"]{background:#F5C518;color:#1E1C1A}
+#aiClassPanel{width:132px;padding:12px;background:#292521;border:1px solid #6E6250;border-right:0;border-radius:12px 0 0 12px;box-shadow:0 8px 24px #0005}
+#aiClassPanel[hidden]{display:none!important}
+#aiClassPanel #aiQrBtn{position:static!important;width:100%!important;height:42px!important;border-radius:9px!important;background:#F1ECE4!important;color:#24211E!important;gap:8px;opacity:1!important;box-shadow:none!important}
+#aiClassPanel #aiQrBtn svg{width:20px;height:20px}
+#aiClassPanel #aiWallNav{position:static!important;display:flex!important;gap:6px!important;margin-top:6px;align-items:stretch!important}
+#aiClassPanel #aiWallNav::before,#aiClassPanel #aiWallNav::after{display:none!important}
+#aiClassPanel #aiWallNav a{width:100%!important;height:42px!important;border-radius:9px!important;box-shadow:none!important}
+#aiClassPanel #aiWallNav a:last-child{background:#F1ECE4!important;color:#24211E!important}
+#aiClassPanel .aiClassArrow{text-align:center;color:#F5C518;font-size:18px;line-height:18px}
+html.fsL #aiClassTools,html.fsR #aiClassTools{display:none!important}
 /* 整頁全螢幕入口。 */
 #aiPageZoom{display:inline-grid;place-items:center;width:44px;height:44px;border:2px solid rgba(255,255,255,.35);border-radius:10px;cursor:pointer;padding:0}
 #aiPageZoom:hover,#aiPageZoom.on{background:#F5C518;color:#171717}
@@ -2463,6 +2477,22 @@ document.addEventListener('mouseleave',hide);})();
   document.body.appendChild(bar);
 })();
 </script>
+<script>/* 掃碼、交作品與講評牆收進課堂工具抽屜。 */
+(function(){
+ var qr=document.getElementById('aiQrBtn'),bar=document.getElementById('aiWallNav');if(!qr||!bar)return;
+ var drawer=document.createElement('div');drawer.id='aiClassTools';
+ var toggle=document.createElement('button');toggle.id='aiClassToggle';toggle.type='button';toggle.textContent='課堂工具 ›';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','aiClassPanel');
+ var panel=document.createElement('div');panel.id='aiClassPanel';panel.hidden=true;
+ qr.insertAdjacentHTML('beforeend','<span>掃碼</span>');panel.appendChild(qr);
+ var arrow=document.createElement('div');arrow.className='aiClassArrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='↓';panel.appendChild(arrow);
+ var links=bar.querySelectorAll('a');if(links.length>1){var arrow2=arrow.cloneNode(true);bar.insertBefore(arrow2,links[1]);}panel.appendChild(bar);
+ drawer.appendChild(toggle);drawer.appendChild(panel);document.body.appendChild(drawer);
+ function setOpen(open){panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'收合 ‹':'課堂工具 ›';}
+ toggle.addEventListener('click',function(e){e.stopPropagation();setOpen(panel.hidden);});
+ qr.addEventListener('click',function(){setOpen(false);});
+ document.addEventListener('click',function(e){if(!drawer.contains(e.target))setOpen(false);});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden){setOpen(false);toggle.focus();}});
+})();</script>
 <script>/* 整頁全螢幕 */
 (function(){
  var icon='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
