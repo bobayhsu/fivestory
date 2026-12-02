@@ -1726,6 +1726,24 @@ html.fsR #stage > .slide.ai.v2.active > .aiGrid > .bsPick,html.fsR #stage > .sli
 #stage > #ai-bullseye.v2 .aiGrid > .aiC > span{color:#56514B!important}
 #stage > #ai-bullseye.v2 .aiGrid > .aiC:hover{background:#F1ECE4!important;border-color:#C41F27!important}
 /* 影片模式：影片在左、指令和故事文字在右，AI 按鈕留在底部。 */
+/* 其他單元沿用靶心人的暖白卡片與深色文字。 */
+#stage > .slide.ai.v2 .aiGrid > .aiC.cmp,#stage > #ai-order.v2 .aiGrid > .aiOrd:not(.hot),#stage > #ai-filter.v2 .aiGrid .aiPlots .pl:not(.hot){background:#F1ECE4!important;border-color:#E4DED5!important;color:#24211E!important}
+#stage > .slide.ai.v2 .aiGrid > .aiC.cmp > b,#stage > .slide.ai.v2 .aiGrid > .aiC.cmp .cL,#stage > .slide.ai.v2 .aiGrid > .aiC.cmp .cR,#stage > #ai-order.v2 .aiGrid > .aiOrd:not(.hot) span,#stage > #ai-order.v2 .aiGrid > .aiOrd:not(.hot) b,#stage > #ai-filter.v2 .aiGrid .aiPlots .pl:not(.hot) i{color:#24211E!important}
+#stage > #ai-order.v2 .aiGrid > .aiOrd:not(.hot) i,#stage > #ai-order.v2 .aiGrid > .aiOrd:not(.hot) small{color:#56514B!important}
+#stage > .slide.ai.v2 .aiGrid > .aiC.cmp:hover,#stage > #ai-order.v2 .aiGrid > .aiOrd:not(.hot):hover,#stage > #ai-filter.v2 .aiGrid .aiPlots .pl:not(.hot):hover{background:#F1ECE4!important;border-color:#C41F27!important}
+/* 導覽與整頁放大入口。 */
+#aiNavZoom,#aiPageZoom{display:inline-grid;place-items:center;width:44px;height:44px;border:2px solid rgba(255,255,255,.35);border-radius:10px;cursor:pointer;padding:0}
+#aiNavZoom{position:absolute;right:0;top:-48px;z-index:30;background:#1E1C1A;color:#F5C518}
+#aiNavZoom:hover,#aiPageZoom:hover,#aiPageZoom.on{background:#F5C518;color:#171717}
+#aiPageZoom{position:fixed;left:12px;top:12px;z-index:9999;background:#1E1C1A;color:#F5C518;box-shadow:0 2px 10px #0004}
+body.reader #aiPageZoom,html.fsL #aiPageZoom,html.fsR #aiPageZoom{display:none!important}
+#aiNavOverlay{position:fixed;inset:0;z-index:10000;background:#1E1C1A;display:flex;align-items:center;justify-content:center;padding:8vmin}
+#aiNavOverlay[hidden]{display:none}
+#aiNavOverlay .navZoomGrid{width:min(100%,1100px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+#aiNavOverlay .navZoomChoice{font:900 clamp(24px,5vw,64px)/1.2 'Noto Sans TC',sans-serif;padding:5vh 16px;border:3px solid #E4DED5;border-radius:16px;background:#F1ECE4;color:#24211E;cursor:pointer}
+#aiNavOverlay .navZoomChoice.on{background:#1E1C1A;color:#F5C518}
+#aiNavOverlay .navZoomClose{position:absolute;right:24px;top:24px;width:52px;height:52px;font-size:32px;cursor:pointer}
+
 #aiRun.v2.inPanel.yt .arCard{
   display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto;
@@ -2453,6 +2471,19 @@ document.addEventListener('mouseleave',hide);})();
   document.body.appendChild(bar);
 })();
 </script>
+<script>/* 導覽放大與整頁全螢幕 */
+(function(){
+ var nav=document.getElementById('aiTop'),icon='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+ if(!nav)return;
+ var zoom=document.createElement('button');zoom.type='button';zoom.id='aiNavZoom';zoom.title='放大單元導覽';zoom.setAttribute('aria-label','放大單元導覽');zoom.innerHTML=icon;nav.appendChild(zoom);
+ var overlay=document.createElement('div');overlay.id='aiNavOverlay';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','單元導覽');overlay.innerHTML='<button type="button" class="navZoomClose" aria-label="關閉導覽放大">×</button><div class="navZoomGrid"></div>';document.body.appendChild(overlay);
+ function close(){overlay.hidden=true;zoom.focus();}
+ zoom.addEventListener('click',function(e){e.stopPropagation();var grid=overlay.querySelector('.navZoomGrid');grid.textContent='';nav.querySelectorAll('.sd:not(.sdHome)').forEach(function(item){var b=document.createElement('button');b.type='button';b.className='navZoomChoice'+(item.classList.contains('on')?' on':'');b.textContent=item.textContent;b.addEventListener('click',function(){close();item.click();});grid.appendChild(b);});overlay.hidden=false;overlay.querySelector('.navZoomClose').focus();});
+ overlay.querySelector('.navZoomClose').addEventListener('click',close);overlay.addEventListener('click',function(e){if(e.target===overlay)close();});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!overlay.hidden)close();});
+ var page=document.createElement('button');page.type='button';page.id='aiPageZoom';page.title='整頁全螢幕';page.setAttribute('aria-label','整頁全螢幕');page.innerHTML=icon;document.body.appendChild(page);
+ page.addEventListener('click',function(e){e.stopPropagation();try{var p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){});}catch(_){}});
+ document.addEventListener('fullscreenchange',function(){var on=!!document.fullscreenElement;page.title=on?'離開整頁全螢幕':'整頁全螢幕';page.setAttribute('aria-label',page.title);page.classList.toggle('on',on);});
+})();</script>
 <script>/* 2026-12-01 每個欄位一個全螢幕鈕：按下後該欄撐滿畫面，其他都隱藏；再按一次或 Esc 恢復 */
 (function(){
  var H=document.documentElement,ICO='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
