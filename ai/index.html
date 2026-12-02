@@ -1816,6 +1816,7 @@ html.fsL #aiStoryTools,html.fsR #aiStoryTools,body.reader #aiStoryTools{display:
 #aiStoryToggle,#aiClassToggle{font-size:17px;line-height:1.25;padding:15px 10px;border:1px solid #6E6250;border-radius:10px 0 0 10px}
 #aiStoryPanel,#aiClassPanel{order:0;width:160px;border-radius:12px 0 0 12px}
 #aiStoryPanel button,#aiClassPanel #aiWallNav a,#aiClassPanel #aiQrBtn{font-size:16px!important}
+#aiStoryPanel button{font-size:var(--story-menu-font,20px)!important}
 /* 整頁全螢幕入口。 */
 #aiPageZoom{display:inline-grid;place-items:center;width:44px;height:44px;border:2px solid rgba(255,255,255,.35);border-radius:10px;cursor:pointer;padding:0}
 #aiPageZoom:hover,#aiPageZoom.on{background:#F5C518;color:#171717}
@@ -1926,7 +1927,7 @@ body.reader #aiPageZoom,html.fsL #aiPageZoom,html.fsR #aiPageZoom{display:none!i
  var stage=document.getElementById('stage'),slides=[].slice.call(document.querySelectorAll('#stage > .slide')),cur=0;
  
  var listeners=[];
- function fit(){var vw=document.documentElement.clientWidth||innerWidth,vh=document.documentElement.clientHeight||innerHeight,m=embedded?0:24;var s=Math.min(Math.max(1,vw-m)/1920,(vh-m)/1080);stage.style.top='50%';stage.style.left='50%';stage.style.transform='translate(-50%,-50%) scale('+s+')';document.documentElement.style.setProperty('--tool-edge',Math.max(0,vw-stage.getBoundingClientRect().right+40)+'px');}
+ function fit(){var vw=document.documentElement.clientWidth||innerWidth,vh=document.documentElement.clientHeight||innerHeight,m=embedded?0:24;var s=Math.min(Math.max(1,vw-m)/1920,(vh-m)/1080);stage.style.top='50%';stage.style.left='50%';stage.style.transform='translate(-50%,-50%) scale('+s+')';document.documentElement.style.setProperty('--tool-edge',Math.max(0,vw-stage.getBoundingClientRect().right+40)+'px');document.documentElement.style.setProperty('--story-menu-font',(34*s)+'px');}
  addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,250);});fit();
  document.addEventListener('fullscreenchange',function(){setTimeout(fit,0);});
  new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
