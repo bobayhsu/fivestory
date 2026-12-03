@@ -2562,13 +2562,13 @@ document.addEventListener('mouseleave',hide);})();
 (function(){
  var qr=document.getElementById('aiQrBtn'),bar=document.getElementById('aiWallNav');if(!qr||!bar)return;
  var drawer=document.createElement('div');drawer.id='aiClassTools';
- var toggle=document.createElement('button');toggle.id='aiClassToggle';toggle.type='button';toggle.textContent='課堂工具 ›';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','aiClassPanel');
+ var toggle=document.createElement('button');toggle.id='aiClassToggle';toggle.type='button';toggle.textContent='工具庫 ›';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','aiClassPanel');
  var panel=document.createElement('div');panel.id='aiClassPanel';panel.hidden=true;
  qr.insertAdjacentHTML('beforeend','<span>掃碼</span>');panel.appendChild(qr);
  var arrow=document.createElement('div');arrow.className='aiClassArrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='↓';panel.appendChild(arrow);
  var links=bar.querySelectorAll('a');if(links.length>1){var arrow2=arrow.cloneNode(true);bar.insertBefore(arrow2,links[1]);}panel.appendChild(bar);
  drawer.appendChild(toggle);drawer.appendChild(panel);document.body.appendChild(drawer);
- function setOpen(open){panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'收合 ‹':'課堂工具 ›';}
+ function setOpen(open){panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'收合 ‹':'工具庫 ›';}
  toggle.addEventListener('click',function(e){e.stopPropagation();setOpen(panel.hidden);});
  qr.addEventListener('click',function(){setOpen(false);});
  document.addEventListener('click',function(e){if(!drawer.contains(e.target))setOpen(false);});
@@ -2578,14 +2578,14 @@ document.addEventListener('mouseleave',hide);})();
 (function(){
  var nav=document.getElementById('aiTop'),stage=document.getElementById('stage'),run=document.getElementById('aiRun');if(!nav||!stage||!run)return;
  var drawer=document.createElement('div');drawer.id='aiStoryTools';
- var toggle=document.createElement('button');toggle.id='aiStoryToggle';toggle.type='button';toggle.textContent='故事工具 ›';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','aiStoryPanel');
+ var toggle=document.createElement('button');toggle.id='aiStoryToggle';toggle.type='button';toggle.textContent='公式庫 ›';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','aiStoryPanel');
  var panel=document.createElement('div');panel.id='aiStoryPanel';panel.hidden=true;
  nav.querySelectorAll('.sd:not(.sdHome)').forEach(function(item){var id=item.dataset.go,name=item.textContent.trim(),section=document.getElementById(id),heading=section&&section.querySelector('.aiGrid > .aiH:not(.bsPick)');
   if(heading){var label=document.createElement('span');label.className='unitName';label.textContent=name;heading.insertBefore(label,heading.firstChild);}
   var b=document.createElement('button');b.type='button';b.textContent=name;b.dataset.go=id;b.addEventListener('click',function(e){e.stopPropagation();setOpen(false);item.click();});panel.appendChild(b);
  });
  drawer.appendChild(toggle);drawer.appendChild(panel);document.body.appendChild(drawer);
- function setOpen(open){panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'收合 ‹':'故事工具 ›';}
+ function setOpen(open){panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'收合 ‹':'公式庫 ›';}
  function sync(){var active=stage.querySelector(':scope > .slide.ai.v2.active');drawer.style.display=active?'':'none';panel.querySelectorAll('button').forEach(function(b){if(active&&b.dataset.go===active.id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(!active)setOpen(false);}
  toggle.addEventListener('click',function(e){e.stopPropagation();setOpen(panel.hidden);});document.addEventListener('click',function(e){if(!drawer.contains(e.target))setOpen(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden){setOpen(false);toggle.focus();}});
  new MutationObserver(sync).observe(stage,{subtree:true,attributes:true,attributeFilter:['class']});sync();
@@ -2629,7 +2629,8 @@ document.addEventListener('mouseleave',hide);})();
 /* 故事素材庫與撲克牌選單 */
 #stage > .slide.ai.v2 .bsPick .bsSel{display:none!important}
 .pokerChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:1;min-width:0}
-.pokerChoices select{width:100%;min-width:0;height:58px;border:2px solid #e4ded5;border-radius:10px;background:#fffaf3;color:#211e1b;font:900 30px/1 'Noto Sans TC',sans-serif;text-align:center;cursor:pointer}
+.pokerChoices select{width:100%;min-width:0;height:58px;border:2px solid #e4ded5;border-radius:10px;background:#fffaf3;color:#211e1b;font:900 30px/1 'Noto Sans TC',sans-serif;text-align:left;text-align-last:left;padding-left:14px;cursor:pointer}
+.pokerChoices select option{text-align:left}
 .pokerChoices select.redSuit{color:#c41f27}
 #aiLibraryTools{position:fixed;left:auto;right:var(--tool-edge,40px);top:calc(50% - 128px);transform:translateY(-50%);z-index:9992;display:flex;flex-direction:row-reverse;align-items:center;font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif}
 #aiLibraryToggle{border:1px solid #6E6250;border-radius:10px 0 0 10px;background:#292521;color:#F5C518;font:800 17px/1.25 'Noto Sans TC',sans-serif;padding:15px 10px;cursor:pointer;box-shadow:0 4px 14px #0004;writing-mode:vertical-rl;letter-spacing:2px}
@@ -2663,7 +2664,7 @@ html.fsL #aiLibraryTools,body.reader #aiLibraryTools{display:none!important}
   all.push([].slice.call(row.querySelectorAll('select')));pk.insertBefore(row,pk.querySelector('.bsOwn2'));
  });
  var drawer=document.createElement('div');drawer.id='aiLibraryTools';
- var toggle=document.createElement('button');toggle.id='aiLibraryToggle';toggle.type='button';toggle.textContent='故事素材庫 ›';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','aiLibraryPanel');
+ var toggle=document.createElement('button');toggle.id='aiLibraryToggle';toggle.type='button';toggle.textContent='素材庫 ›';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','aiLibraryPanel');
  var panel=document.createElement('div');panel.id='aiLibraryPanel';panel.hidden=true;drawer.appendChild(toggle);drawer.appendChild(panel);document.body.appendChild(drawer);
  function setOpen(open){
   if(open){
@@ -2671,7 +2672,7 @@ html.fsL #aiLibraryTools,body.reader #aiLibraryTools{display:none!important}
    var active=stage.querySelector(':scope > .slide.ai.v2.active'), cats=active&&active.querySelectorAll('.bsPick .bsCat');
    if(cats)cats.forEach(function(original){var label=document.createElement('label');label.textContent=original.getAttribute('aria-label');var copy=original.cloneNode(true);copy.value=original.value;copy.addEventListener('change',function(){original.value=copy.value;original.dispatchEvent(new Event('change'));setOpen(false);});label.appendChild(copy);panel.appendChild(label);});
   }
-  panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'收合 ‹':'故事素材庫 ›';
+  panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'收合 ‹':'素材庫 ›';
  }
  function sync(){var active=stage.querySelector(':scope > .slide.ai.v2.active');drawer.style.display=active?'':'none';if(!active||!panel.hidden)setOpen(false);}
  toggle.addEventListener('click',function(e){e.stopPropagation();setOpen(panel.hidden);});
