@@ -2192,7 +2192,7 @@ var b=document.getElementById('fsBack');if(b)b.onclick=function(){history.length
   return '請用繁體中文回答。\n'+pre+t.p(opt[cur]||(t.opts&&t.opts[0])||'',storyText||'');}
  function setStory(storyText){ta.value=compose(storyText||'');ytUI();paintPrompt();if(typeof v2own!=='undefined')v2own.value=storyText||'';if(typeof v2mini_==='function')v2mini_();}
  function ytUI(){var yt=isYT();box.classList.toggle('yt',yt);renderPromptVideo();}
- function refreshSel(){if(document.body.classList.contains('reader'))return;var t=TASKS[cur];if(!t)return;
+ function refreshSel(){if(document.body.classList.contains('reader')&&!document.body.classList.contains('qrPractice'))return;var t=TASKS[cur];if(!t)return;
   if(cur==='ai-filter'&&window.__aiPlot){opt[cur]=window.__aiPlot.name;}
   if(cur==='ai-order'&&window.__aiOrd){opt[cur]=window.__aiOrd.name+' '+window.__aiOrd.n;}}
  function preview(){ytUI();paintPrompt();}
@@ -2210,7 +2210,7 @@ var b=document.getElementById('fsBack');if(b)b.onclick=function(){history.length
   var rd=document.body.classList.contains('reader');
   if(id==='ai-order'&&window.__aiOrd){opt[id]=window.__aiOrd.name+' '+window.__aiOrd.n;if(!rd){/* 標題列已移除，保留排列與提示詞同步 */$('.arTask').textContent='用你在頁面上選好的排列，讓 AI 用新的順序重講你的故事。';}}
   var o=$('.arOpt');o.innerHTML='';if(t.opts&&id!=='ai-filter'&&!(id==='ai-order'&&!rd)){var sel=opt[id]||t.opts[0];o.classList.toggle('plots',id==='ai-filter');t.opts.forEach(function(x,k){var b=document.createElement('button');b.type='button';if(id==='ai-filter')b.innerHTML='<i>'+(k+1)+'</i>'+x;else b.textContent=x;b.dataset.opt=x;if(x===sel)b.classList.add('on');o.appendChild(b);});o.style.display='';}else o.style.display='none';
-  msg('');setStory(chosenStory);placeBox(id);box.classList.add('open');box.setAttribute('aria-hidden','false');setTimeout(function(){try{(v2on()&&!box.classList.contains('pedit')?v2own:ta).focus({preventScroll:true});}catch(_){}},60);}
+  msg('');setStory(chosenStory);placeBox(id);box.classList.add('open');box.setAttribute('aria-hidden','false');setTimeout(function(){if(document.body.classList.contains('qrPractice'))return;try{(v2on()&&!box.classList.contains('pedit')?v2own:ta).focus({preventScroll:true});}catch(_){}},60);}
 /* 2026-11-11 電腦／投影：在同一頁右欄（故事空格的位置）進行，不跳出對話框；手機直式閱讀版維持對話框 */
  var watch=null;
  function placeBox(id){var sl=document.getElementById(id),show=sl&&sl.querySelector('.aiGrid>.bsShow');
@@ -2225,8 +2225,8 @@ var b=document.getElementById('fsBack');if(b)b.onclick=function(){history.length
  function close(){stopFilm();box.classList.remove('open');box.setAttribute('aria-hidden','true');try{ta.blur();}catch(_){}unplace();}
  window.__aiRunOpen=function(){return box.classList.contains('open');};
  /* 2026-11-10 手機桌機同步用：讀取／設定對話框（打開哪一個、故事框文字） */
- window.__aiRun={open:open,close:close,id:function(){return box.classList.contains('open')?cur:null;},text:function(v){if(v===undefined)return ta.value;if(ta.value!==v){ta.value=v;preview();}/* 同步收到時，新版面的故事框也要跟著顯示 */try{var es=editorStory();if(v2own.value!==es)v2own.value=es;v2mini_();}catch(_){}},setStory:setStory};
- function copySync(t){var ok=false,x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';box.appendChild(x);x.select();try{x.setSelectionRange(0,t.length);}catch(_){}try{ok=document.execCommand('copy');}catch(_){}x.remove();
+ window.__aiRun={open:open,close:close,go:go,id:function(){return box.classList.contains('open')?cur:null;},text:function(v){if(v===undefined)return ta.value;if(ta.value!==v){ta.value=v;preview();}/* 同步收到時，新版面的故事框也要跟著顯示 */try{var es=editorStory();if(v2own.value!==es)v2own.value=es;v2mini_();}catch(_){}},setStory:setStory};
+ function copySync(t){var ok=false,x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';(document.body.classList.contains('qrPractice')?document.body:box).appendChild(x);x.select();try{x.setSelectionRange(0,t.length);}catch(_){}try{ok=document.execCommand('copy');}catch(_){}x.remove();
   if(!ok&&navigator.clipboard){try{navigator.clipboard.writeText(t);ok=true;}catch(_){}}return ok;}
  function go(ai){
   if(v2on()&&!box.classList.contains('pedit')&&!v2own.value.trim()){msg('請先在「② 你的故事」打字或貼上故事，或從上面選一個練習故事。',true);v2own.focus();return;}
@@ -2438,7 +2438,7 @@ var b=document.getElementById('fsBack');if(b)b.onclick=function(){history.length
 <!-- 2026-11-11 AI 加值：直接連結進入四個單元時，自動展開對應輸入欄 -->
 <script>(function(){
   var active=document.querySelector('#stage > .slide.active');
-  if(active && /^ai-(bullseye|order|filter|curve|compare|merge)$/.test(active.id)){
+  if(!document.body.classList.contains('reader') && active && /^ai-(bullseye|order|filter|curve|compare|merge)$/.test(active.id)){
     window.__aiRun?.open(active.id);
   }
 })();</script>
@@ -2712,11 +2712,47 @@ html.fsL #aiLibraryTools,body.reader #aiLibraryTools{display:none!important}
 </script>
 <script>/* 手機掃碼時，直接捲到指定實作單元。 */
 window.addEventListener('load',function(){
- if(!document.body.classList.contains('reader'))return;
+ if(!document.body.classList.contains('reader')||document.body.classList.contains('qrPractice'))return;
  var ids=['ai-frame','ai-bullseye','ai-order','ai-filter','ai-compare','ai-merge'],n=parseInt(location.hash.slice(1),10);
  if(n<2||n>6)return;
  var target=document.getElementById('r-'+ids[n-1]);if(target)setTimeout(function(){target.scrollIntoView({block:'start'});},100);
 });
 </script>
+<style>
+body.qrPractice{overflow:auto;user-select:text;-webkit-user-select:text;background:#f4f0ea;min-height:100%;height:auto;overscroll-behavior:auto}
+body.qrPractice #reader,body.qrPractice #aiRun,body.qrPractice #fsbar,body.qrPractice #aiClassToggle,body.qrPractice #aiStoryToggle,body.qrPractice #aiLibraryToggle,body.qrPractice #aiPageZoom{display:none!important}
+.phonePractice{max-width:620px;margin:auto;padding:20px 16px 40px;color:#25211e;font-family:'Noto Sans TC',Arial,sans-serif}
+.phonePractice *{box-sizing:border-box}.phonePractice header{background:#25211e;color:#fff;border-radius:16px;padding:19px 20px;margin-bottom:14px}
+.phonePractice .eyebrow{color:#ffd02d;font-weight:800;font-size:14px}.phonePractice h1{font-size:25px;line-height:1.35;margin:5px 0}.phonePractice header p{font-size:14px;line-height:1.5;color:#e1dcd4}
+.phonePractice .panel{background:#fff;border:1px solid #e4ddd3;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #2a211509}
+.phonePractice h2{font-size:18px;margin:0 0 9px}.phonePractice p{font-size:14px;line-height:1.6;color:#5f5952}.phonePractice details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;justify-content:space-between}.phonePractice details summary:after{content:'＋';color:#b21825}.phonePractice details[open] summary:after{content:'－'}
+.phonePractice .steps{padding:8px 0 0;list-style:none}.phonePractice .steps li{padding:8px 2px;border-top:1px solid #eee7de;font-size:15px}.phonePractice .steps b{display:inline-block;min-width:4em}
+.phonePractice .choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.phonePractice label{display:block;font-weight:800;font-size:14px;margin:12px 0 6px}.phonePractice select,.phonePractice textarea{font:inherit;width:100%;border:1px solid #cfc6ba;background:#fbf9f5;border-radius:9px;color:#25211e}.phonePractice select{height:46px;padding:0 10px;font-size:16px}.phonePractice textarea{padding:12px;font-size:16px;line-height:1.6;min-height:160px;resize:vertical;user-select:text;-webkit-user-select:text}
+.phonePractice select:focus,.phonePractice textarea:focus,.phonePractice button:focus-visible{outline:3px solid #eab529;outline-offset:2px}.phonePractice .videoLink{display:none;margin-top:8px;color:#a71925;font-weight:700;font-size:14px}.phonePractice .videoLink.visible{display:inline-block}.phonePractice .aiButtons{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}.phonePractice .aiButtons button{border:0;border-radius:9px;min-height:48px;color:white;font-size:15px;font-weight:900;cursor:pointer}.phonePractice .aiButtons button:nth-child(1){background:#c96442}.phonePractice .aiButtons button:nth-child(2){background:#3b6fe0}.phonePractice .aiButtons button:nth-child(3){background:#10a37f}.phonePractice .notice{min-height:1.4em;margin-top:9px;color:#9f1822;font-weight:700}.phonePractice .hint{font-size:13px;margin-top:8px}
+</style>
+<script>
+/* 手機掃碼專用實作：沿用原有故事資料與提示詞，縮短操作路徑。 */
+(function(){
+ if(!document.body.classList.contains('reader'))return;
+ var n=parseInt(location.hash.slice(1),10),ids=['ai-bullseye','ai-order','ai-filter','ai-compare','ai-merge'],names=['靶心人','換順序','套濾鏡','心結人','二合一'];
+ if(n<2||n>6||!window.__aiRun)return;
+ var id=ids[n-2],host=document.createElement('main');document.body.classList.add('qrPractice');host.className='phonePractice';
+ host.innerHTML='<header><div class="eyebrow">故事課・手機實作</div><h1></h1><p>選一個故事，或輸入自己的故事，再選擇 AI 開始練習。</p></header><details class="panel"><summary>查看公式與步驟</summary><ol class="steps"></ol></details><section class="panel"><h2>選擇練習故事</h2><p>也可以不選素材，直接在下方輸入自己的故事。</p><div class="choices"></div><div class="extra"></div><label for="phoneStory">你的故事或 YouTube 網址</label><textarea id="phoneStory" placeholder="在這裡輸入、貼上故事或 YouTube 影片網址"></textarea><a class="videoLink" target="_blank" rel="noopener noreferrer">在 YouTube 觀看影片 ↗</a></section><section class="panel"><h2>選擇 AI</h2><p>影片建議使用 Gemini，並確認 AI 能夠觀看影片。</p><div class="aiButtons"><button type="button" data-provider="claude">Claude</button><button type="button" data-provider="gemini">Gemini</button><button type="button" data-provider="chatgpt">ChatGPT</button></div><p class="hint">提示詞會一起準備好；如未自動帶入，請在 AI 對話框貼上。</p><p class="notice" role="status" aria-live="polite"></p></section>';
+ host.querySelector('h1').textContent=names[n-2];document.body.appendChild(host);
+ var steps=['目標｜主角想要什麼？','阻礙｜什麼擋住了他？','努力｜他怎麼做？','結果｜成功了嗎？','意外｜發生什麼想不到的事？','轉彎｜情節怎麼轉向？','結局｜最後怎麼了？'];
+ if(n===5||n===6)steps=['目標 ↔ 渴望','阻礙 ↔ 顧忌','努力 ↔ 兩難','結果 ↔ 抗拒','意外 ↔ 刺痛','轉彎 ↔ 抉擇','結局 ↔ 承擔'];
+ steps.forEach(function(x){var li=document.createElement('li');li.textContent=x;host.querySelector('.steps').appendChild(li);});
+ var story=host.querySelector('textarea'),link=host.querySelector('.videoLink'),notice=host.querySelector('.notice'),sels=[];
+ window.__aiRun.open(id);
+ function sync(){var text=story.value.trim(),m=text.match(/https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/watch\?[^\s]+|youtu\.be\/[^\s]+)/i);link.classList.toggle('visible',!!m);if(m)link.href=m[0];window.__aiRun.setStory(story.value);notice.textContent='';}
+ var src=document.querySelectorAll('#ai-bullseye .bsCat');
+ src.forEach(function(original){var s=original.cloneNode(true);s.removeAttribute('id');s.setAttribute('aria-label',original.getAttribute('aria-label'));s.value='';host.querySelector('.choices').appendChild(s);sels.push(s);s.addEventListener('change',function(){if(!s.value)return;sels.forEach(function(other){if(other!==s)other.value='';});var f=window.__bsFilms[+s.value];window.__bsStory=+s.value;story.value=f?(f[2]||f[1]):'';sync();});});
+ if(n===3||n===4){var selector=n===3?'#ai-order .aiOrd':'#ai-filter .aiPlots .pl',items=document.querySelectorAll(selector),extra=host.querySelector('.extra'),lab=document.createElement('label'),s=document.createElement('select');lab.textContent=n===3?'選擇故事順序':'選擇劇情模式';lab.htmlFor='phoneMode';s.id='phoneMode';items.forEach(function(item,i){var o=document.createElement('option');o.value=i;o.textContent=item.textContent.replace(/\s+/g,' ').trim();if(item.classList.contains('hot'))o.selected=true;s.appendChild(o);});extra.appendChild(lab);extra.appendChild(s);s.addEventListener('change',function(){items[+s.value].click();sync();});}
+ story.addEventListener('input',sync);
+ host.querySelectorAll('[data-provider]').forEach(function(b){b.addEventListener('click',function(){if(!story.value.trim()){notice.textContent='請先選擇故事，或輸入自己的故事。';story.focus();return;}sync();window.__aiRun.go(b.dataset.provider);var m=document.querySelector('#aiRun .arMsg');notice.textContent=m?m.textContent:'';});});
+})();
+</script>
+
+
 </body>
 </html>
