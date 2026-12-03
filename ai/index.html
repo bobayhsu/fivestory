@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script>window.__pairHash=location.hash;</script>
 <meta name="color-scheme" content="light only">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AI 加值｜一個故事，變出 18 萬個</title>
@@ -2539,7 +2540,7 @@ document.addEventListener('mouseleave',hide);})();
   m.style.cssText='display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);align-items:center;justify-content:center;padding:24px;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif';
   m.innerHTML='<div style="background:#fff;border-radius:20px;padding:24px 28px;text-align:center;max-width:480px;width:100%;position:relative"><button type="button" id="aiQrX" style="position:absolute;top:12px;right:14px;border:0;background:#F2EFEA;width:36px;height:36px;border-radius:50%;font-size:22px;font-weight:900;cursor:pointer">×</button><h3 style="font-size:24px;font-weight:900;margin-bottom:10px;color:#1E1C1A">掃碼進入實作</h3><div id="aiQrT" style="display:flex;gap:8px;justify-content:center;margin-bottom:16px;flex-wrap:wrap"><button type="button" data-u="https://bobayhsu.github.io/fivestory/ai/#2" style="border:2px solid #C41F27;background:#C41F27;color:#fff;font:800 15px inherit;padding:6px 14px;border-radius:999px;cursor:pointer">靶心人</button><button type="button" data-u="https://bobayhsu.github.io/fivestory/ai/#3" style="border:2px solid #DDD6CC;background:#FBF9F6;color:#1E1C1A;font:800 15px inherit;padding:6px 14px;border-radius:999px;cursor:pointer">換順序</button><button type="button" data-u="https://bobayhsu.github.io/fivestory/ai/#4" style="border:2px solid #DDD6CC;background:#FBF9F6;color:#1E1C1A;font:800 15px inherit;padding:6px 14px;border-radius:999px;cursor:pointer">套濾鏡</button><button type="button" data-u="https://bobayhsu.github.io/fivestory/ai/#5" style="border:2px solid #DDD6CC;background:#FBF9F6;color:#1E1C1A;font:800 15px inherit;padding:6px 14px;border-radius:999px;cursor:pointer">心結人</button><button type="button" data-u="https://bobayhsu.github.io/fivestory/ai/#6" style="border:2px solid #DDD6CC;background:#FBF9F6;color:#1E1C1A;font:800 15px inherit;padding:6px 14px;border-radius:999px;cursor:pointer">二合一</button></div><img id="aiQrI" style="width:320px;height:320px;max-width:72vw;max-height:72vw;border:3px solid #1E1C1A;border-radius:12px" alt="QR Code"><p id="aiQrU" style="margin-top:10px;font-size:13px;color:#6B635B;word-break:break-all;font-weight:700"></p></div>';
   document.body.appendChild(m);
-  function setU(u){m.querySelector('#aiQrI').src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=12&data='+encodeURIComponent(u);m.querySelector('#aiQrU').textContent=u;}
+  function setU(u){window.__practicePair.qr(u);}
   m.querySelectorAll('#aiQrT button').forEach(function(tb){tb.onclick=function(e){e.stopPropagation();m.querySelectorAll('#aiQrT button').forEach(function(x){x.style.background='#FBF9F6';x.style.borderColor='#DDD6CC';x.style.color='#1E1C1A';});tb.style.background='#C41F27';tb.style.borderColor='#C41F27';tb.style.color='#fff';setU(tb.dataset.u);};});
   b.onclick=function(e){e.preventDefault();e.stopPropagation();m.querySelector('#aiQrT button').click();m.style.display='flex';};
   m.querySelector('#aiQrX').onclick=function(e){e.stopPropagation();m.style.display='none';};
@@ -2754,5 +2755,89 @@ body.qrPractice #reader,body.qrPractice #aiRun,body.qrPractice #fsbar,body.qrPra
 </script>
 
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="../sync-config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* Phone/desktop practice pairing. Payloads are encrypted before using the existing public room. */
+(function(){
+ 'use strict';
+ const ids=['ai-bullseye','ai-order','ai-filter','ai-compare','ai-merge'];
+ const params=new URLSearchParams(location.search), pairId=params.get('pair');
+ const hash=(window.__pairHash||location.hash).match(/^#([2-6])~([A-Za-z0-9_-]{43})$/);
+ let token=hash&&hash[2], room=pairId, ref=null, key=null, last='', applying=false, ready=false, timeout=null, serial=0;
+ const node=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
+ const enc=new TextEncoder(),dec=new TextDecoder();
+ const encode=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ const decode=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
+ function status(msg){let e=document.getElementById('pairStatus');if(!e){e=document.createElement('div');e.id='pairStatus';e.style.cssText='position:fixed;bottom:12px;left:12px;z-index:2147480000;background:#25211e;color:white;padding:8px 12px;border-radius:8px;font:14px sans-serif';document.body.appendChild(e);}e.textContent=msg;}
+ function snapshot(){
+  const phone=document.querySelector('.phonePractice');
+  const active=phone?Number(location.hash.slice(1,2)):ids.indexOf(window.__aiRun?.id())+2;
+  const input=phone?phone.querySelector('#phoneStory'):document.querySelector('#arOwn');
+  if(active<2||active>6||!input)return null;
+  return {unit:active,story:input.value,selected:window.__bsStory==null?null:Number(window.__bsStory),
+    order:window.__aiOrd?.n||'',plot:window.__aiPlot?.name||''};
+ }
+ function choose(name,selector){if(!name)return;let els=document.querySelectorAll(selector);for(const el of els){let s=selector.includes('aiOrd')?el.querySelector('b')?.textContent.trim():el.textContent.replace(/^\s*\d+\s*/,'').trim();if(s===name){if(!el.classList.contains('hot'))el.click();return;}}}
+ async function apply(s){
+  if(!s||!Number.isInteger(s.unit)||s.unit<2||s.unit>6||typeof s.story!=='string'||s.story.length>100000)return;
+  const phone=document.querySelector('.phonePractice'),current=phone?Number(location.hash.slice(1,2)):ids.indexOf(window.__aiRun?.id())+2;
+  if(phone&&s.unit!==current){location.hash='#'+s.unit+'~'+token;location.reload();return;}
+  applying=true;
+  try{
+   if(!phone&&current!==s.unit){window.AiSync.set(String(s.unit-1));window.__aiRun.open(ids[s.unit-2]);}
+   choose(s.order,'#ai-order .aiOrd');choose(s.plot,'#ai-filter .aiPlots .pl');
+   if(!phone&&s.selected!=null&&window.__bsStory!==s.selected){
+    const chip=document.querySelector('#'+ids[s.unit-2]+' .bsChip[data-bs="'+s.selected+'"]');if(chip)chip.click();
+   }
+   window.__bsStory=s.selected;
+   if(phone){
+    phone.querySelectorAll('.choices select').forEach(el=>{el.value=s.selected==null?'':String(s.selected);});
+    const mode=phone.querySelector('#phoneMode');if(mode){let selector=s.unit===3?'#ai-order .aiOrd':'#ai-filter .aiPlots .pl';let items=[...document.querySelectorAll(selector)];let index=items.findIndex(x=>x.classList.contains('hot'));if(index>=0)mode.value=String(index);}
+    let input=phone.querySelector('#phoneStory');input.value=s.story;input.dispatchEvent(new Event('input',{bubbles:true}));
+   }else{window.__aiRun.setStory(s.story);let x=document.getElementById('arOwn');if(x)x.dispatchEvent(new Event('input',{bubbles:true}));}
+   last=JSON.stringify(snapshot());
+  }finally{applying=false;}
+ }
+ async function write(){
+  if(!ready||applying)return;
+  let s=snapshot();if(!s)return;let value=JSON.stringify(s);if(value===last)return;last=value;let version=++serial;
+  let iv=crypto.getRandomValues(new Uint8Array(12)),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(value));
+  if(version!==serial)return;
+  try{await ref.set({source:node,iv:encode(iv),data:encode(cipher),at:firebase.database.ServerValue.TIMESTAMP});status('手機桌機同步中');}
+  catch(e){status('同步失敗，請檢查網路');}
+ }
+ async function connect(id,secret,host){
+  if(!window.firebase||!window.FIVESTORY_FIREBASE_CONFIG||!crypto.subtle){status('同步元件載入失敗');return;}
+  room=id;token=secret;key=await crypto.subtle.importKey('raw',decode(token),'AES-GCM',false,['encrypt','decrypt']);
+  if(!firebase.apps.length)firebase.initializeApp(window.FIVESTORY_FIREBASE_CONFIG);
+  ref=firebase.database().ref('rooms/class1/screen/aiPairs/'+room);
+  ref.on('value',async snap=>{
+   let v=snap.val();
+   if(!ready){ready=true;if(!v&&host){await write();return;}}
+   if(!v||v.source===node)return;
+   try{let data=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(v.iv)},key,decode(v.data));await apply(JSON.parse(dec.decode(data)));status('手機桌機同步中');}catch(e){status('同步資料無法讀取');}
+  },()=>status('同步連線失敗'));
+  firebase.database().ref('.info/connected').on('value',s=>{if(!s.val())status('同步連線中斷');});
+  setInterval(()=>{if(!ready||applying)return;let s=snapshot();if(s&&JSON.stringify(s)!==last){clearTimeout(timeout);timeout=setTimeout(write,350);}},500);
+  status('同步連線中…');
+ }
+ window.__practicePair={qr:async function(url){
+  if(!crypto.subtle||typeof QRCode==='undefined'){status('同步功能載入失敗，請重新整理');return;}
+  if(!room){room=encode(crypto.getRandomValues(new Uint8Array(16)));token=encode(crypto.getRandomValues(new Uint8Array(32)));await connect(room,token,true);}
+  let previous=snapshot(),n=Number(new URL(url).hash.slice(1));window.AiSync.set(String(n-1));window.__aiRun.open(ids[n-2]);if(previous)window.__aiRun.setStory(previous.story);last='';await write();
+  let u=new URL(url);u.searchParams.set('pair',room);u.hash=String(n)+'~'+token;
+  let img=document.getElementById('aiQrI'),holder=document.getElementById('aiPairQr');
+  if(!holder){holder=document.createElement('div');holder.id='aiPairQr';holder.style.cssText='display:inline-block;background:white;padding:12px;border:3px solid #1e1c1a;border-radius:12px';img.replaceWith(holder);}holder.innerHTML='';
+  new QRCode(holder,{text:u.href,width:280,height:280,correctLevel:QRCode.CorrectLevel.M});
+  document.getElementById('aiQrU').textContent='掃碼後手機與桌機自動同步；同步內容已加密。';
+ }};
+ if(pairId&&/^[A-Za-z0-9_-]{22}$/.test(pairId)&&token){history.replaceState(null,'','#'+hash[1]+'~'+token);connect(pairId,token,false);}
+})();
+
+
+</script>
 </body>
 </html>
