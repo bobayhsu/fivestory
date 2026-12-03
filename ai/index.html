@@ -2632,6 +2632,9 @@ document.addEventListener('mouseleave',hide);})();
 .pokerChoices select{width:100%;min-width:0;height:58px;border:2px solid #e4ded5;border-radius:10px;background:#fffaf3;color:#211e1b;font:900 30px/1 'Noto Sans TC',sans-serif;text-align:left;text-align-last:left;padding-left:14px;cursor:pointer}
 .pokerChoices select option{text-align:left}
 .pokerChoices select.redSuit{color:#c41f27}
+.pokerReset{flex:none;width:58px;height:58px;display:grid;place-items:center;border:2px solid #ddd4c8;border-radius:10px;background:#fffaf3;color:#292521;cursor:pointer}
+.pokerReset:hover,.pokerReset:focus-visible{background:#F5C518;outline:2px solid #C41F27}
+.pokerReset svg{width:30px;height:30px}
 #aiLibraryTools{position:fixed;left:auto;right:var(--tool-edge,40px);top:calc(50% - 128px);transform:translateY(-50%);z-index:9992;display:flex;flex-direction:row-reverse;align-items:center;font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif}
 #aiLibraryToggle{border:1px solid #6E6250;border-radius:10px 0 0 10px;background:#292521;color:#F5C518;font:800 17px/1.25 'Noto Sans TC',sans-serif;padding:15px 10px;cursor:pointer;box-shadow:0 4px 14px #0004;writing-mode:vertical-rl;letter-spacing:2px}
 #aiLibraryToggle:hover,#aiLibraryToggle[aria-expanded="true"]{background:#F5C518;color:#1E1C1A}
@@ -2662,6 +2665,10 @@ html.fsL #aiLibraryTools,body.reader #aiLibraryTools{display:none!important}
    row.appendChild(select);
   });
   all.push([].slice.call(row.querySelectorAll('select')));pk.insertBefore(row,pk.querySelector('.bsOwn2'));
+  var reset=document.createElement('button');reset.type='button';reset.className='pokerReset';reset.title='還原初始狀態';reset.setAttribute('aria-label','還原初始狀態');
+  reset.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+  reset.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var own=pk.querySelector('.bsOwn2');if(own)own.click();suits.forEach(function(_,i){syncCard(i,'');});});
+  pk.insertBefore(reset,pk.querySelector('.bsOwn2'));
  });
  var drawer=document.createElement('div');drawer.id='aiLibraryTools';
  var toggle=document.createElement('button');toggle.id='aiLibraryToggle';toggle.type='button';toggle.textContent='素材庫 ›';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','aiLibraryPanel');
