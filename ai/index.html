@@ -2636,6 +2636,7 @@ document.addEventListener('mouseleave',hide);})();
 .pokerChoices .pokerFace{position:absolute;z-index:1;left:12px;right:12px;top:50%;transform:translateY(calc(-50% - 4px));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;pointer-events:none;color:#211e1b;font:900 36px/1 'Noto Sans TC',sans-serif}
 .pokerChoices .pokerSuit{font-size:51px;vertical-align:baseline}
 .pokerChoices .pokerRank{font-size:33px;vertical-align:middle}
+.pokerChoices select[data-library] + .pokerFace{font-size:29px}
 .pokerChoices .pokerFace.redSuit{color:#c41f27}
 .pokerChoices select,.pokerChoices select.redSuit{color:transparent!important}
 .pokerChoices select option{color:#211e1b}
@@ -2661,20 +2662,21 @@ html.fsL #aiLibraryTools,body.reader #aiLibraryTools{display:none!important}
 (function(){
  var stage=document.getElementById('stage');if(!stage)return;
  var suits=[['♠','黑桃','影片'],['♥','紅心','文字'],['♦','方塊','虛構人物'],['♣','梅花','真實人物']],ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],chosen=['','','',''];
- var all=[];
+ var all=[],libraryStory=null,librarySelecting=false;
  function storyOptions(cat){return [].slice.call(cat.options).filter(function(o){return o.value!=='';}).slice(0,13);}
  function syncCard(i,rank){chosen=chosen.map(function(_,j){return j===i?rank:'';});all.forEach(function(group){group.forEach(function(select,j){select.value=chosen[j];paintCard(select,j);});});}
- function paintCard(select,i){select.toggleAttribute('data-selected',!!select.value);var rank=select.value||'A',opt=select.options[select.selectedIndex],story=select.value&&opt?opt.textContent.replace(/^\S+\s*/, ''):'';var face=select.parentNode.querySelector('.pokerFace');if(face){var suitEl=document.createElement('span'),rankEl=document.createElement('span');suitEl.className='pokerSuit';suitEl.textContent=suits[i][0];rankEl.className='pokerRank';rankEl.textContent=rank==='A'?'':rank;face.replaceChildren(suitEl,rankEl,document.createTextNode(' '+suits[i][2]+(story?' '+story:'')));}}
+ function paintCard(select,i){var fromLibrary=libraryStory&&libraryStory.i===i;select.toggleAttribute('data-selected',!!select.value||!!fromLibrary);select.toggleAttribute('data-library',!!fromLibrary);var rank=select.value||'A',opt=select.options[select.selectedIndex],story=select.value&&opt?opt.textContent.replace(/^\S+\s*/, ''):'';var face=select.parentNode.querySelector('.pokerFace');if(face){if(fromLibrary){face.textContent=suits[i][2]+' '+libraryStory.name;return;}var suitEl=document.createElement('span'),rankEl=document.createElement('span');suitEl.className='pokerSuit';suitEl.textContent=suits[i][0];rankEl.className='pokerRank';rankEl.textContent=rank==='A'?'':rank;face.replaceChildren(suitEl,rankEl,document.createTextNode(' '+suits[i][2]+(story?' '+story:'')));}}
  document.querySelectorAll('#stage > .slide.ai.v2 .bsPick').forEach(function(pk){
   var row=document.createElement('div');row.className='pokerChoices';var cats=pk.querySelectorAll('.bsCat');
   suits.forEach(function(s,i){var select=document.createElement('select'),cat=cats[i],stories=storyOptions(cat);select.setAttribute('aria-label',s[1]+'撲克牌');if(i===1||i===2)select.className='redSuit';
    var placeholder=document.createElement('option');placeholder.value='';placeholder.hidden=true;placeholder.textContent='A';select.appendChild(placeholder);
    stories.forEach(function(story,n){var option=document.createElement('option');option.value=ranks[n];option.textContent=ranks[n]+'　'+story.textContent.replace(/^\s*\d+\.\s*/, '');select.appendChild(option);});
-   select.addEventListener('change',function(){var index=ranks.indexOf(select.value);if(index<0||!stories[index])return;syncCard(i,select.value);cat.value=stories[index].value;cat.dispatchEvent(new Event('change'));});
-   cat.addEventListener('change',function(){var index=stories.findIndex(function(story){return story.value===cat.value;});syncCard(i,index<0?'':ranks[index]);});
+   select.addEventListener('change',function(){var index=ranks.indexOf(select.value);if(index<0||!stories[index])return;libraryStory=null;syncCard(i,select.value);cat.value=stories[index].value;cat.dispatchEvent(new Event('change'));});
+   cat.addEventListener('change',function(){if(librarySelecting)return;var index=stories.findIndex(function(story){return story.value===cat.value;});syncCard(i,index<0?'':ranks[index]);});
    var slot=document.createElement('div');slot.className='pokerSlot';var face=document.createElement('span');face.className='pokerFace'+((i===1||i===2)?' redSuit':'');face.setAttribute('aria-hidden','true');slot.appendChild(select);slot.appendChild(face);row.appendChild(slot);paintCard(select,i);
   });
   all.push([].slice.call(row.querySelectorAll('select')));pk.insertBefore(row,pk.querySelector('.bsOwn2'));
+  pk.querySelector('.bsOwn2').addEventListener('click',function(){libraryStory=null;syncCard(-1,'');});
   var reset=document.createElement('button');reset.type='button';reset.className='pokerReset';reset.title='還原初始狀態';reset.setAttribute('aria-label','還原初始狀態');
   reset.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
   reset.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var own=pk.querySelector('.bsOwn2');if(own)own.click();suits.forEach(function(_,i){syncCard(i,'');});});
@@ -2687,7 +2689,7 @@ html.fsL #aiLibraryTools,body.reader #aiLibraryTools{display:none!important}
   if(open){
    panel.replaceChildren();
    var active=stage.querySelector(':scope > .slide.ai.v2.active'), cats=active&&active.querySelectorAll('.bsPick .bsCat');
-   if(cats)cats.forEach(function(original){var label=document.createElement('label');label.textContent=original.getAttribute('aria-label');var copy=original.cloneNode(true);copy.value=original.value;copy.addEventListener('change',function(){original.value=copy.value;original.dispatchEvent(new Event('change'));setOpen(false);});label.appendChild(copy);panel.appendChild(label);});
+   if(cats)cats.forEach(function(original){var label=document.createElement('label');label.textContent=original.getAttribute('aria-label');var copy=original.cloneNode(true);copy.value=original.value;copy.addEventListener('change',function(){original.value=copy.value;librarySelecting=true;try{original.dispatchEvent(new Event('change'));}finally{librarySelecting=false;}var opt=copy.options[copy.selectedIndex];libraryStory=copy.value&&opt?{i:Number(original.dataset.k),name:opt.textContent.replace(/^\s*\d+\.\s*/,'')}:null;syncCard(-1,'');setOpen(false);});label.appendChild(copy);panel.appendChild(label);});
   }
   panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'收合 ‹':'素材庫 ›';
  }
