@@ -2652,15 +2652,15 @@ html.fsL #aiLibraryTools,body.reader #aiLibraryTools{display:none!important}
 /* 每種花色對應素材庫一類，A 至 K 依序載入前十三個故事。 */
 (function(){
  var stage=document.getElementById('stage');if(!stage)return;
- var suits=[['♠','黑桃'],['♥','紅心'],['♦','方塊'],['♣','梅花']],ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],chosen=['','','',''];
+ var suits=[['♠','黑桃','影片'],['♥','紅心','文字'],['♦','方塊','虛構人物'],['♣','梅花','真實人物']],ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],chosen=['','','',''];
  var all=[];
  function storyOptions(cat){return [].slice.call(cat.options).filter(function(o){return o.value!=='';}).slice(0,13);}
  function syncCard(i,rank){chosen[i]=rank;all.forEach(function(group){group[i].value=rank;});}
  document.querySelectorAll('#stage > .slide.ai.v2 .bsPick').forEach(function(pk){
   var row=document.createElement('div');row.className='pokerChoices';var cats=pk.querySelectorAll('.bsCat');
   suits.forEach(function(s,i){var select=document.createElement('select'),cat=cats[i],stories=storyOptions(cat);select.setAttribute('aria-label',s[1]+'撲克牌');if(i===1||i===2)select.className='redSuit';
-   var placeholder=document.createElement('option');placeholder.value='';placeholder.hidden=true;placeholder.textContent=s[0]+' A';select.appendChild(placeholder);
-   stories.forEach(function(story,n){var option=document.createElement('option');option.value=ranks[n];option.textContent=s[0]+' '+ranks[n]+'　'+story.textContent.replace(/^\s*\d+\.\s*/, '');select.appendChild(option);});
+   var placeholder=document.createElement('option');placeholder.value='';placeholder.hidden=true;placeholder.textContent=s[2]+' '+s[0]+' A';select.appendChild(placeholder);
+   stories.forEach(function(story,n){var option=document.createElement('option');option.value=ranks[n];option.textContent=s[2]+' '+s[0]+' '+ranks[n]+'　'+story.textContent.replace(/^\s*\d+\.\s*/, '');select.appendChild(option);});
    select.addEventListener('change',function(){var index=ranks.indexOf(select.value);if(index<0||!stories[index])return;syncCard(i,select.value);cat.value=stories[index].value;cat.dispatchEvent(new Event('change'));});
    cat.addEventListener('change',function(){var index=stories.findIndex(function(story){return story.value===cat.value;});syncCard(i,index<0?'':ranks[index]);});
    row.appendChild(select);
