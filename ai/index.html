@@ -2631,7 +2631,12 @@ document.addEventListener('mouseleave',hide);})();
 .pokerChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:1;min-width:0}
 .pokerChoices select{width:100%;min-width:0;height:58px;border:2px solid #e4ded5;border-radius:10px;background:#fffaf3;color:#211e1b;font:900 30px/1 'Noto Sans TC',sans-serif;text-align:left;text-align-last:left;padding-left:14px;cursor:pointer}
 .pokerChoices select option{text-align:left}
-.pokerChoices select.redSuit{color:#c41f27}
+.pokerChoices .pokerSlot{position:relative;min-width:0}
+.pokerChoices .pokerFace{position:absolute;z-index:1;left:14px;right:22px;top:50%;transform:translateY(-50%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;color:#211e1b;font:900 27px/1 'Noto Sans TC',sans-serif}
+.pokerChoices .pokerFace.redSuit{color:#c41f27}
+.pokerChoices select,.pokerChoices select.redSuit{color:transparent!important}
+.pokerChoices select option{color:#211e1b}
+.pokerChoices select.redSuit option{color:#c41f27}
 .pokerReset{flex:none;width:58px;height:58px;display:grid;place-items:center;border:2px solid #ddd4c8;border-radius:10px;background:#fffaf3;color:#292521;cursor:pointer}
 .pokerReset:hover,.pokerReset:focus-visible{background:#F5C518;outline:2px solid #C41F27}
 .pokerReset svg{width:30px;height:30px}
@@ -2655,15 +2660,16 @@ html.fsL #aiLibraryTools,body.reader #aiLibraryTools{display:none!important}
  var suits=[['♠','黑桃','影片'],['♥','紅心','文字'],['♦','方塊','虛構人物'],['♣','梅花','真實人物']],ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],chosen=['','','',''];
  var all=[];
  function storyOptions(cat){return [].slice.call(cat.options).filter(function(o){return o.value!=='';}).slice(0,13);}
- function syncCard(i,rank){chosen[i]=rank;all.forEach(function(group){group[i].value=rank;});}
+ function syncCard(i,rank){chosen[i]=rank;all.forEach(function(group){group[i].value=rank;paintCard(group[i],i);});}
+ function paintCard(select,i){var rank=select.value||'A',opt=select.options[select.selectedIndex],story=select.value&&opt?opt.textContent.replace(/^\S+\s+\S+\s*/, ''):'';var face=select.parentNode.querySelector('.pokerFace');if(face)face.textContent=suits[i][0]+' '+rank+' '+suits[i][2]+(story?' '+story:'');}
  document.querySelectorAll('#stage > .slide.ai.v2 .bsPick').forEach(function(pk){
   var row=document.createElement('div');row.className='pokerChoices';var cats=pk.querySelectorAll('.bsCat');
   suits.forEach(function(s,i){var select=document.createElement('select'),cat=cats[i],stories=storyOptions(cat);select.setAttribute('aria-label',s[1]+'撲克牌');if(i===1||i===2)select.className='redSuit';
-   var placeholder=document.createElement('option');placeholder.value='';placeholder.hidden=true;placeholder.textContent=s[2]+' '+s[0]+' A';select.appendChild(placeholder);
-   stories.forEach(function(story,n){var option=document.createElement('option');option.value=ranks[n];option.textContent=s[2]+' '+s[0]+' '+ranks[n]+'　'+story.textContent.replace(/^\s*\d+\.\s*/, '');select.appendChild(option);});
+   var placeholder=document.createElement('option');placeholder.value='';placeholder.hidden=true;placeholder.textContent=s[0]+' A';select.appendChild(placeholder);
+   stories.forEach(function(story,n){var option=document.createElement('option');option.value=ranks[n];option.textContent=s[0]+' '+ranks[n]+'　'+story.textContent.replace(/^\s*\d+\.\s*/, '');select.appendChild(option);});
    select.addEventListener('change',function(){var index=ranks.indexOf(select.value);if(index<0||!stories[index])return;syncCard(i,select.value);cat.value=stories[index].value;cat.dispatchEvent(new Event('change'));});
    cat.addEventListener('change',function(){var index=stories.findIndex(function(story){return story.value===cat.value;});syncCard(i,index<0?'':ranks[index]);});
-   row.appendChild(select);
+   var slot=document.createElement('div');slot.className='pokerSlot';var face=document.createElement('span');face.className='pokerFace'+((i===1||i===2)?' redSuit':'');face.setAttribute('aria-hidden','true');slot.appendChild(select);slot.appendChild(face);row.appendChild(slot);paintCard(select,i);
   });
   all.push([].slice.call(row.querySelectorAll('select')));pk.insertBefore(row,pk.querySelector('.bsOwn2'));
   var reset=document.createElement('button');reset.type='button';reset.className='pokerReset';reset.title='還原初始狀態';reset.setAttribute('aria-label','還原初始狀態');
