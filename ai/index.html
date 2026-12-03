@@ -2772,12 +2772,13 @@ body.qrPractice #reader,body.qrPractice #aiRun,body.qrPractice #fsbar,body.qrPra
  const ids=['ai-bullseye','ai-order','ai-filter','ai-compare','ai-merge'];
  const params=new URLSearchParams(location.search), pairId=params.get('pair');
  const hash=(window.__pairHash||location.hash).match(/^#([2-6])~([A-Za-z0-9_-]{43})$/);
- let token=hash&&hash[2], room=pairId, ref=null, key=null, last='', applying=false, ready=false, timeout=null, serial=0, chosenAI='';
+ let token=hash&&hash[2], room=pairId, ref=null, key=null, last='', applying=false, ready=false, timeout=null, serial=0, chosenAI='', online=false, hasDesktop=false, hasMobile=false;
  const node=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
  const enc=new TextEncoder(),dec=new TextDecoder();
  const encode=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
  const decode=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
  function status(msg){let e=document.getElementById('pairStatus');if(!e){e=document.createElement('div');e.id='pairStatus';e.style.cssText='position:fixed;bottom:12px;left:12px;z-index:2147480000;background:#25211e;color:white;padding:8px 12px;border-radius:8px;font:14px sans-serif';document.body.appendChild(e);}e.textContent=msg;}
+ function syncStatus(){status(!online?'同步連線中斷，正在重新連線':hasDesktop&&hasMobile?'手機桌機同步中':hasDesktop?'已連線，等待手機掃碼':'等待桌機重新開啟配對');}
  function snapshot(){
   const phone=document.querySelector('.phonePractice');
   const active=phone?Number(location.hash.slice(1,2)):ids.indexOf(window.__aiRun?.id())+2;
@@ -2818,7 +2819,7 @@ body.qrPractice #reader,body.qrPractice #aiRun,body.qrPractice #fsbar,body.qrPra
   let s=snapshot();if(!s)return;let value=JSON.stringify(s);if(value===last)return;last=value;let version=++serial;
   let iv=crypto.getRandomValues(new Uint8Array(12)),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(value));
   if(version!==serial)return;
-  try{await ref.set({source:node,iv:encode(iv),data:encode(cipher),at:firebase.database.ServerValue.TIMESTAMP});status('手機桌機同步中');}
+  try{await ref.set({source:node,iv:encode(iv),data:encode(cipher),at:firebase.database.ServerValue.TIMESTAMP});syncStatus();}
   catch(e){status('同步失敗，請檢查網路');}
  }
  async function connect(id,secret,host){
@@ -2828,11 +2829,13 @@ body.qrPractice #reader,body.qrPractice #aiRun,body.qrPractice #fsbar,body.qrPra
   ref=firebase.database().ref('rooms/class1/screen/aiPairs/'+room);
   ref.on('value',async snap=>{
    let v=snap.val();
-   if(!ready){ready=true;if(!v&&host){await write();return;}}
+   if(!ready){if(!v&&!host){status('已連線，等待桌機送出內容');return;}ready=true;if(!v&&host){await write();return;}}
    if(!v||v.source===node)return;
-   try{let data=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(v.iv)},key,decode(v.data));await apply(JSON.parse(dec.decode(data)));status('手機桌機同步中');}catch(e){status('同步資料無法讀取');}
+   try{let data=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(v.iv)},key,decode(v.data));await apply(JSON.parse(dec.decode(data)));syncStatus();}catch(e){status('同步資料無法讀取');}
   },()=>status('同步連線失敗'));
-  firebase.database().ref('.info/connected').on('value',s=>{if(!s.val())status('同步連線中斷');});
+  const presence=firebase.database().ref('rooms/class1/screen/aiPresence/'+room),mine=presence.child(node);
+  presence.on('value',s=>{let entries=Object.values(s.val()||{});hasDesktop=entries.some(x=>x.role==='desktop');hasMobile=entries.some(x=>x.role==='mobile');syncStatus();},()=>status('同步連線失敗'));
+  firebase.database().ref('.info/connected').on('value',s=>{online=!!s.val();if(online){mine.onDisconnect().remove();mine.set({role:host?'desktop':'mobile'}).catch(()=>status('同步連線失敗'));}syncStatus();});
   setInterval(()=>{if(!ready||applying)return;let s=snapshot();if(s&&JSON.stringify(s)!==last){clearTimeout(timeout);timeout=setTimeout(write,350);}},500);
   status('同步連線中…');
  }
@@ -2846,7 +2849,9 @@ body.qrPractice #reader,body.qrPractice #aiRun,body.qrPractice #fsbar,body.qrPra
   new QRCode(holder,{text:u.href,width:280,height:280,correctLevel:QRCode.CorrectLevel.M});
   document.getElementById('aiQrU').textContent='掃碼後手機與桌機自動同步；同步內容已加密。';
  }};
- if(pairId&&/^[A-Za-z0-9_-]{22}$/.test(pairId)&&token){history.replaceState(null,'','#'+hash[1]+'~'+token);connect(pairId,token,false);}
+ if(pairId&&/^[A-Za-z0-9_-]{22}$/.test(pairId)&&token){history.replaceState(null,'','#'+hash[1]+'~'+token);connect(pairId,token,false).catch(()=>status('同步連線失敗，請重新掃碼'));}
+ else if(pairId){status('配對資訊不完整，請回到桌機重新掃碼');}
+ else if(document.body.classList.contains('reader')&&document.querySelector('.phonePractice')){status('尚未配對，請掃描桌機工具庫內的 QR code');}
 })();
 
 
