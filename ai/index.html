@@ -2662,7 +2662,7 @@ html.fsL #aiLibraryTools,body.reader #aiLibraryTools{display:none!important}
  var suits=[['♠','黑桃','影片'],['♥','紅心','文字'],['♦','方塊','虛構人物'],['♣','梅花','真實人物']],ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],chosen=['','','',''];
  var all=[];
  function storyOptions(cat){return [].slice.call(cat.options).filter(function(o){return o.value!=='';}).slice(0,13);}
- function syncCard(i,rank){chosen[i]=rank;all.forEach(function(group){group[i].value=rank;paintCard(group[i],i);});}
+ function syncCard(i,rank){chosen=chosen.map(function(_,j){return j===i?rank:'';});all.forEach(function(group){group.forEach(function(select,j){select.value=chosen[j];paintCard(select,j);});});}
  function paintCard(select,i){var rank=select.value||'A',opt=select.options[select.selectedIndex],story=select.value&&opt?opt.textContent.replace(/^\S+\s*/, ''):'';var face=select.parentNode.querySelector('.pokerFace');if(face){var suitEl=document.createElement('span'),rankEl=document.createElement('span');suitEl.className='pokerSuit';suitEl.textContent=suits[i][0];rankEl.className='pokerRank';rankEl.textContent=rank==='A'?'':rank;face.replaceChildren(suitEl,rankEl,document.createTextNode(' '+suits[i][2]+(story?' '+story:'')));}}
  document.querySelectorAll('#stage > .slide.ai.v2 .bsPick').forEach(function(pk){
   var row=document.createElement('div');row.className='pokerChoices';var cats=pk.querySelectorAll('.bsCat');
