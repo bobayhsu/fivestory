@@ -2124,7 +2124,7 @@ var b=document.getElementById('fsBack');if(b)b.onclick=function(){history.length
  /* 生活影片：來源為許榮哲創作書影音資源整理。 */
  var lifeVideos=[["許川川田能久大蛇精","https://youtu.be/CSuwxPxaJSQ"],["許一一王子救公主","https://youtu.be/jvpPTlPSoSs"],["許三三朱元璋的故事","https://youtu.be/5HXbKq4LFSg"],["李儀婷跟著爸爸去旅行","https://youtu.be/8B_zpaO-Sc4"],["許川川英文演講中英字幕","https://youtu.be/k48GT5U01Ss"],["許一一拉屎救全家1.2倍速","https://youtu.be/N3hHrlNzF_0"],["許榮哲故事製造所桌遊自我介紹","https://youtu.be/eyNAFGjTRM0"],["阿公養蠶的故事","https://youtu.be/XWEpdc1tPIk"],["許一一出生的故事","https://youtu.be/BJfCJBGwDVI"],["新聞戲院求婚","https://www.youtube.com/watch?v=FqLwCqJeNbU&feature=youtu.be"],["婚禮影片（儀婷成長故事）","https://www.youtube.com/watch?v=EaBY3cSa5RQ"],["關島婚禮新聞","https://www.youtube.com/watch?v=yDbaugXNADg&feature=youtu.be"],["婚宴播的主影片","https://www.youtube.com/watch?v=FpSNOPoumSU&feature=youtu.be"],["耕莘結婚婚宴","https://www.youtube.com/watch?v=UbhkvfOz98A&feature=youtu.be"],["迎客婚紗照張三的歌","https://www.youtube.com/watch?v=ThLiv6CJRp0&feature=youtu.be"],["婚宴送客","https://www.youtube.com/watch?v=kKmhpRX-TtY"],["我喜歡你（結婚影片之1）","https://www.youtube.com/watch?v=HxIi06-tN44"]];
  var lifeStart=FILMS.length;lifeVideos.forEach(function(f){FILMS.push(f);});
- document.querySelectorAll('#stage > .slide.ai.v2 .bsPick').forEach(function(pk){var row=pk.querySelector('.bsRow');if(!row)return;lifeVideos.forEach(function(f,i){var b=document.createElement('button');b.type='button';b.className='bsChip bsM';b.dataset.bs=String(lifeStart+i);var icon=document.createElement('i');icon.className='bsI';icon.textContent='▶';b.appendChild(icon);b.appendChild(document.createTextNode(f[0]));row.appendChild(b);});});
+ document.querySelectorAll('#stage > .slide.ai.v2 .bsPick').forEach(function(pk){var row=pk.querySelector('.bsRow');if(!row)return;lifeVideos.forEach(function(f,i){var b=document.createElement('button');b.type='button';b.className='bsChip bsM';b.dataset.g=i<9?'family':'wedding';b.dataset.bs=String(lifeStart+i);var icon=document.createElement('i');icon.className='bsI';icon.textContent='▶';b.appendChild(icon);b.appendChild(document.createTextNode(f[0]));row.appendChild(b);});});
  window.__bsFilms=FILMS;
  var box=document.createElement('div');box.id='aiRun';box.setAttribute('aria-hidden','true');
  box.innerHTML='<div class="arCard" role="dialog" aria-modal="true" aria-label="AI 加值故事輸入"><button class="arX" data-act="close" aria-label="關閉">×</button>'+
@@ -2466,7 +2466,8 @@ var b=document.getElementById('fsBack');if(b)b.onclick=function(){history.length
   var MOVE={'小美人魚':'tf','三隻小豬':'tf','聖誕禮物':'tk','項鍊':'tk','一碗陽春麵':'tk','世界拼圖':'tk'};var gOf=function(c){return c.dataset.g||MOVE[c.textContent.replace(/^[▶文]/,'').trim()]||'';};
   var numberedOpt=function(c,i){return '<option value="'+c.dataset.bs+'">'+(i+1)+'. '+c.textContent.replace(/^[▶文]/,'').trim()+'</option>';};
   var grp=function(l){var a=l.filter(function(c){return !gOf(c);}),f=l.filter(function(c){return gOf(c)==='tf';}),t=l.filter(function(c){return gOf(c)==='tk';});if(!f.length&&!t.length)return l.map(numberedOpt).join('');return '<optgroup label="精選故事（'+a.length+'）">'+a.map(numberedOpt).join('')+'</optgroup><optgroup label="童話（'+f.length+'）">'+f.map(numberedOpt).join('')+'</optgroup><optgroup label="知名故事（'+t.length+'）">'+t.map(numberedOpt).join('')+'</optgroup>';};
-  cats.innerHTML=CATS.map(function(c,k){var items=k===1?grp(c[1]):c[1].map(numberedOpt).join('');return '<div class="bsCatShell"><select class="bsCat" data-k="'+k+'" aria-label="'+c[0]+'"><option value="" hidden>'+c[0]+' ('+c[1].length+')</option>'+items+'</select><span class="bsCatPlaceholder" aria-hidden="true">'+c[0]+' <small>('+c[1].length+')</small></span></div>';}).join('');
+  var videoGrp=function(l){var groups=[['精選影片',l.filter(function(c){return !c.dataset.g;})],['家庭影片',l.filter(function(c){return c.dataset.g==='family';})],['婚禮影片',l.filter(function(c){return c.dataset.g==='wedding';})]];return groups.filter(function(g){return g[1].length;}).map(function(g){return '<optgroup label="'+g[0]+'（'+g[1].length+'）">'+g[1].map(numberedOpt).join('')+'</optgroup>';}).join('');};
+  cats.innerHTML=CATS.map(function(c,k){var items=k===0?videoGrp(c[1]):k===1?grp(c[1]):c[1].map(numberedOpt).join('');return '<div class="bsCatShell"><select class="bsCat" data-k="'+k+'" aria-label="'+c[0]+'"><option value="" hidden>'+c[0]+' ('+c[1].length+')</option>'+items+'</select><span class="bsCatPlaceholder" aria-hidden="true">'+c[0]+' <small>('+c[1].length+')</small></span></div>';}).join('');
   drop.style.display='none';drop.after(cats);
   var catSel=[].slice.call(cats.querySelectorAll('.bsCat'));
   function catSync(v){catSel.forEach(function(x){var has=v!==''&&!!x.querySelector('option[value="'+v+'"]');x.value=has?v:'';x.classList.toggle('on',has);});}
@@ -2785,7 +2786,10 @@ body.qrPractice #reader,body.qrPractice #aiRun,body.qrPractice #fsbar,body.qrPra
   return {unit:active,story:input.value,selected:window.__bsStory==null?null:Number(window.__bsStory),
     order:window.__aiOrd?.n||'',plot:window.__aiPlot?.name||'',ai:chosenAI,prompt:window.__aiRun.text()};
  }
- function showAI(){document.querySelectorAll('#aiRun .arBtns [data-ai], .phonePractice [data-provider]').forEach(b=>{let on=(b.dataset.ai||b.dataset.provider)===chosenAI;b.classList.toggle('pair-ai-picked',on);b.setAttribute('aria-pressed',String(on));});}
+ function showAI(fromRemote){document.querySelectorAll('#aiRun .arBtns [data-ai], .phonePractice [data-provider]').forEach(b=>{let on=(b.dataset.ai||b.dataset.provider)===chosenAI;b.classList.toggle('pair-ai-picked',on);b.setAttribute('aria-pressed',String(on));});
+  let note=document.getElementById('pairAiNotice');if(!note){note=document.createElement('div');note.id='pairAiNotice';note.setAttribute('role','status');note.style.cssText='display:none;position:fixed;right:12px;bottom:14px;z-index:2147480001;background:#fff8e1;color:#241d12;border:2px solid #e9ad16;border-radius:12px;padding:10px 12px;box-shadow:0 6px 22px #0004;font:700 15px/1.5 sans-serif;max-width:min(340px,calc(100vw - 24px))';let label=document.createElement('div');label.className='pairAiLabel';let button=document.createElement('button');button.type='button';button.style.cssText='margin-top:6px;padding:8px 16px;border:0;border-radius:8px;background:#24211e;color:#fff;font:800 15px sans-serif;cursor:pointer';button.onclick=function(){note.style.display='none';window.__aiRun.go(chosenAI);};note.append(label,button);document.body.appendChild(note);}
+  if(fromRemote&&chosenAI){let name={claude:'Claude',gemini:'Gemini',chatgpt:'ChatGPT'}[chosenAI];note.querySelector('.pairAiLabel').textContent='另一台裝置選擇了 '+name+'，提示詞已同步。';note.querySelector('button').textContent='開啟 '+name;note.style.display='block';}else if(fromRemote===false)note.style.display='none';
+ }
  function choose(name,selector){if(!name)return;let els=document.querySelectorAll(selector);for(const el of els){let s=selector.includes('aiOrd')?el.querySelector('b')?.textContent.trim():el.textContent.replace(/^\s*\d+\s*/,'').trim();if(s===name){if(!el.classList.contains('hot'))el.click();return;}}}
  async function apply(s){
   if(!s||!Number.isInteger(s.unit)||s.unit<2||s.unit>6||typeof s.story!=='string'||s.story.length>100000)return;
@@ -2805,7 +2809,7 @@ body.qrPractice #reader,body.qrPractice #aiRun,body.qrPractice #fsbar,body.qrPra
     let input=phone.querySelector('#phoneStory');input.value=s.story;input.dispatchEvent(new Event('input',{bubbles:true}));
    }else{window.__aiRun.setStory(s.story);let x=document.getElementById('arOwn');if(x)x.dispatchEvent(new Event('input',{bubbles:true}));}
    if(typeof s.prompt==='string'&&s.prompt.length<=200000)window.__aiRun.text(s.prompt);
-   chosenAI=['claude','gemini','chatgpt'].includes(s.ai)?s.ai:'';showAI();
+   let previousAI=chosenAI;chosenAI=['claude','gemini','chatgpt'].includes(s.ai)?s.ai:'';showAI(chosenAI&&chosenAI!==previousAI?true:null);
    last=JSON.stringify(snapshot());
   }finally{applying=false;}
  }
@@ -2832,7 +2836,7 @@ body.qrPractice #reader,body.qrPractice #aiRun,body.qrPractice #fsbar,body.qrPra
   setInterval(()=>{if(!ready||applying)return;let s=snapshot();if(s&&JSON.stringify(s)!==last){clearTimeout(timeout);timeout=setTimeout(write,350);}},500);
   status('同步連線中…');
  }
- window.__practicePair={selectAI:function(ai){if(!ready||!['claude','gemini','chatgpt'].includes(ai))return;chosenAI=ai;showAI();clearTimeout(timeout);timeout=setTimeout(write,0);},qr:async function(url){
+ window.__practicePair={selectAI:function(ai){if(!ready||!['claude','gemini','chatgpt'].includes(ai))return;chosenAI=ai;showAI(false);clearTimeout(timeout);write();},qr:async function(url){
   if(!crypto.subtle||typeof QRCode==='undefined'){status('同步功能載入失敗，請重新整理');return;}
   if(!room){room=encode(crypto.getRandomValues(new Uint8Array(16)));token=encode(crypto.getRandomValues(new Uint8Array(32)));await connect(room,token,true);}
   let previous=snapshot(),n=Number(new URL(url).hash.slice(1));window.AiSync.set(String(n-1));window.__aiRun.open(ids[n-2]);if(previous)window.__aiRun.setStory(previous.story);last='';await write();
