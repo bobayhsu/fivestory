@@ -2450,7 +2450,7 @@ var b=document.getElementById('fsBack');if(b)b.onclick=function(){history.length
   var opt=function(c){return '<option value="'+c.dataset.bs+'">'+c.textContent.replace(/^[▶文]/,'').trim()+'</option>';};
   var wrap=document.createElement('div');wrap.className='bsSel';
   wrap.innerHTML='<span class="bsStepL">① 選故事</span><select class="bsDrop" aria-label="選練習故事"><option value="">── 選一個練習故事 ──</option><optgroup label="影片（請用 Gemini）">'+vid.map(opt).join('')+'</optgroup><optgroup label="文字">'+txt.map(opt).join('')+'</optgroup><optgroup label="人物故事・虛構人物">'+pf.map(opt).join('')+'</optgroup><optgroup label="人物故事・真實人物">'+pr.map(opt).join('')+'</optgroup></select>';
-  var own=document.createElement('button');own.type='button';own.className='bsOwn2';own.textContent='✎ 自己寫';own.title='自己打字、貼上文字故事或 YouTube 網址';
+  var own=document.createElement('button');own.type='button';own.className='bsOwn2';own.textContent='✎';own.setAttribute('aria-label','自己寫');own.title='自己打字、貼上文字故事或 YouTube 網址';
   pk.insertBefore(own,pk.firstChild);pk.insertBefore(wrap,pk.firstChild);
   var drop=wrap.querySelector('.bsDrop');
   /* 2026-12-01 四大類各一個下拉選單：影片｜文字｜虛構人物｜真實人物（原本的總選單藏起來，負責同步） */
@@ -2635,6 +2635,7 @@ document.addEventListener('mouseleave',hide);})();
 .pokerReset{flex:none;width:58px;height:58px;display:grid;place-items:center;border:2px solid #ddd4c8;border-radius:10px;background:#fffaf3;color:#292521;cursor:pointer}
 .pokerReset:hover,.pokerReset:focus-visible{background:#F5C518;outline:2px solid #C41F27}
 .pokerReset svg{width:30px;height:30px}
+.slide.ai.v2 .bsPick .bsOwn2{width:58px;height:58px;padding:0;display:grid;place-items:center;font-size:30px}
 #aiLibraryTools{position:fixed;left:auto;right:var(--tool-edge,40px);top:calc(50% - 128px);transform:translateY(-50%);z-index:9992;display:flex;flex-direction:row-reverse;align-items:center;font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif}
 #aiLibraryToggle{border:1px solid #6E6250;border-radius:10px 0 0 10px;background:#292521;color:#F5C518;font:800 17px/1.25 'Noto Sans TC',sans-serif;padding:15px 10px;cursor:pointer;box-shadow:0 4px 14px #0004;writing-mode:vertical-rl;letter-spacing:2px}
 #aiLibraryToggle:hover,#aiLibraryToggle[aria-expanded="true"]{background:#F5C518;color:#1E1C1A}
@@ -2668,7 +2669,7 @@ html.fsL #aiLibraryTools,body.reader #aiLibraryTools{display:none!important}
   var reset=document.createElement('button');reset.type='button';reset.className='pokerReset';reset.title='還原初始狀態';reset.setAttribute('aria-label','還原初始狀態');
   reset.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
   reset.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var own=pk.querySelector('.bsOwn2');if(own)own.click();suits.forEach(function(_,i){syncCard(i,'');});});
-  pk.insertBefore(reset,pk.querySelector('.bsOwn2'));
+  pk.insertBefore(reset,pk.querySelector('.bsOwn2').nextSibling);
  });
  var drawer=document.createElement('div');drawer.id='aiLibraryTools';
  var toggle=document.createElement('button');toggle.id='aiLibraryToggle';toggle.type='button';toggle.textContent='素材庫 ›';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','aiLibraryPanel');
