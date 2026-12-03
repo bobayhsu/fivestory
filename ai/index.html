@@ -2678,7 +2678,7 @@ html.fsL #aiLibraryTools,body.reader #aiLibraryTools{display:none!important}
   pk.querySelector('.bsOwn2').addEventListener('click',function(){libraryStory=null;syncCard(-1,'');});
   var reset=document.createElement('button');reset.type='button';reset.className='pokerReset';reset.title='還原初始狀態';reset.setAttribute('aria-label','還原初始狀態');
   reset.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
-  reset.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var own=pk.querySelector('.bsOwn2');if(own)own.click();suits.forEach(function(_,i){syncCard(i,'');});});
+  reset.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var own=pk.querySelector('.bsOwn2');if(own)own.click();suits.forEach(function(_,i){syncCard(i,'');});['aiLibraryToggle','aiStoryToggle','aiClassToggle'].forEach(function(id){var b=document.getElementById(id);if(b&&b.getAttribute('aria-expanded')==='true')b.click();});if(document.documentElement.classList.contains('fsR')){var zoom=document.querySelector('#aiRun .fsBtn.inCard');if(zoom)zoom.click();}});
   pk.insertBefore(reset,pk.querySelector('.bsOwn2').nextSibling);
  });
  var drawer=document.createElement('div');drawer.id='aiLibraryTools';
