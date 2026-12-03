@@ -2699,5 +2699,14 @@ html.fsL #aiLibraryTools,body.reader #aiLibraryTools{display:none!important}
  new MutationObserver(sync).observe(stage,{childList:false,attributes:true,subtree:true,attributeFilter:['class']});sync();
 })();
 </script>
+<script>/* 開啟一個側欄時收合其他側欄。 */
+(function(){
+ var ids=['aiLibraryToggle','aiStoryToggle','aiClassToggle'],closing=false;
+ document.addEventListener('click',function(e){
+  var button=e.target.closest&&e.target.closest('button');if(closing||!button||ids.indexOf(button.id)<0)return;
+  closing=true;try{ids.forEach(function(id){var other=document.getElementById(id);if(other&&other!==button&&other.getAttribute('aria-expanded')==='true')other.click();});}finally{closing=false;}
+ },true);
+})();
+</script>
 </body>
 </html>
