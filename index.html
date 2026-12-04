@@ -1699,6 +1699,8 @@ html:not(.left-tools-closed) #stage a.navPill[data-ai],html:not(.left-tools-clos
       e.stopPropagation();
       document.querySelectorAll('.ovPage.open').forEach(function(p){p.classList.remove('open');});
       document.querySelectorAll('.fwrap .hs.on').forEach(function(h){h.classList.remove('on');});
+      document.documentElement.classList.add('left-tools-closed');
+      var lt=document.getElementById('leftToolsTab');if(lt)lt.textContent='工具庫 ›';
       mode=0;apply();
     });
   }
