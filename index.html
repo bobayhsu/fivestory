@@ -1535,9 +1535,14 @@ html.fs-idle #stage.course-entry-page a.navPill[href="https://bobayhsu.github.io
     menu.style.top=(r.bottom+8)+'px';
     menu.style.left=Math.min(Math.max(8,r.left),window.innerWidth-menu.offsetWidth-8)+'px';
   }
-  aiBtn.addEventListener('click',function(e){
+  /* 用 window capture 攔截，才能搶在 sync.js 的 document capture 監聽（同步簡報模式）之前處理，
+     否則同步模式下點 AI 會被 sync.js 攔走，直接把舊版 ai/ 開進同步視窗，而不是跳出三選項。 */
+  window.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest&&e.target.closest('#aiVariantBtn,#aiVariantMenu a');
+    if(!t)return;
     e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-    if(menu)closeMenu();else openMenu();
+    if(t.id==='aiVariantBtn'){if(menu)closeMenu();else openMenu();}
+    else{window.open(t.href,'_blank','noopener');closeMenu();}
   },true);
   window.addEventListener('click',function(e){if(menu&&!menu.contains(e.target)&&e.target!==aiBtn){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();closeMenu();}},true);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu();});
