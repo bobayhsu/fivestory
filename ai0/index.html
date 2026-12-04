@@ -1592,12 +1592,7 @@ html body .bsSel .bsPan .bsCol.bsPpl .bsColL{display:grid!important;grid-templat
 html body .bsSel .bsPan .bsCol.bsPpl{border-left:2px dashed #E4DED5;padding-left:18px}
 html body .bsSel .bsPan .bsCol.bsPpl .bsColH{color:#C41F27;border-bottom-color:#C41F27}
 .bsPRow{display:none!important}
-/* 三個入口直排在右側，投影片預留側欄，減少頂部空白。 */
-#aiWallNav{top:60px!important;right:8px!important;display:flex!important;flex-direction:column!important;gap:8px!important;align-items:center}
-#aiWallNav a{height:40px!important;width:68px;justify-content:center;padding:0 6px!important;white-space:nowrap}
 #aiQrBtn{top:12px!important;right:22px!important;width:40px!important;height:40px!important;z-index:9991!important}
-#aiWallNav::before{content:'';position:fixed;top:29px;right:79px;height:104px;border-left:2px solid #f5c518;pointer-events:none}
-#aiWallNav::after{content:'';position:fixed;top:128px;right:76px;width:7px;height:7px;border-right:2px solid #f5c518;border-bottom:2px solid #f5c518;transform:rotate(45deg);pointer-events:none}
 body.reader #reader{padding-right:88px!important}
 body.reader #reader .rTop{margin-right:-16px!important}
 /* 2026-12-01 欄位全螢幕 */
@@ -1608,7 +1603,7 @@ body.reader #reader .rTop{margin-right:-16px!important}
 .fsBtn.fsAbs:hover,.fsBtn.fsAbs.on{background:#C41F27;color:#fff;border-color:#C41F27}
 .aiGrid>.bsShow{position:relative}
 #aiRun:not(.inPanel) .fsBtn.inCard,body.reader .fsBtn{display:none!important}
-html.fsL body #stage:has(> .slide.ai.v2.active) nav#aiTop,html.fsR body #stage:has(> .slide.ai.v2.active) nav#aiTop,html.fsL #fsbar,html.fsR #fsbar,html.fsL #aiWallNav,html.fsL #aiQrBtn{display:none!important}
+html.fsL body #stage:has(> .slide.ai.v2.active) nav#aiTop,html.fsR body #stage:has(> .slide.ai.v2.active) nav#aiTop,html.fsL #fsbar,html.fsR #fsbar,html.fsL #aiQrBtn{display:none!important}
 /* 左欄全螢幕：字放大 */
 html.fsL #stage > .slide.ai.v2.active > .aiGrid > .aiH:not(.bsPick){font-size:40px!important}
 html.fsL #stage > .slide.ai.v2.active > .aiGrid > .aiC b{font-size:48px!important;min-width:220px}
@@ -2522,17 +2517,6 @@ document.addEventListener('mouseleave',hide);})();
   document.addEventListener('keydown',function(e){if(e.key==='Escape')m.style.display='none';});
 })();
 </script>
-<script id="ai-wall-nav">
-(function(){
-  if(document.getElementById('aiWallNav'))return;
-  var bar=document.createElement('div');
-  bar.id='aiWallNav';
-  bar.style.cssText='position:fixed;top:14px;right:74px;z-index:9990;display:flex;gap:8px;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif';
-  bar.innerHTML='<a href="./submit.html" style="display:inline-flex;align-items:center;height:48px;padding:0 16px;border-radius:999px;background:#C41F27;color:#fff;font-weight:900;font-size:15px;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.3)">交作品</a><a href="./wall.html" style="display:inline-flex;align-items:center;height:48px;padding:0 16px;border-radius:999px;background:#1E1C1A;color:#F5C518;font-weight:900;font-size:15px;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.3)">講評牆</a>';
-  bar.addEventListener('click',function(e){e.stopPropagation();});
-  document.body.appendChild(bar);
-})();
-</script>
 <script>/* 左側故事工具及可收合的指令摘要。 */
 (function(){
  var nav=document.getElementById('aiTop'),stage=document.getElementById('stage'),run=document.getElementById('aiRun');if(!nav||!stage||!run)return;
@@ -2814,7 +2798,6 @@ body.qrPractice #reader,body.qrPractice #aiRun,body.qrPractice #fsbar,body.qrPra
   if(!holder){holder=document.createElement('div');holder.id='aiPairQr';holder.style.cssText='display:inline-block;background:white;padding:12px;border:3px solid #1e1c1a;border-radius:12px';img.replaceWith(holder);}holder.innerHTML='';
   new QRCode(holder,{text:u.href,width:280,height:280,correctLevel:QRCode.CorrectLevel.M});
   document.getElementById('aiQrU').textContent='掃碼後手機與桌機自動同步；同步內容已加密。';
-  let autoBtn=document.getElementById('pairAutoEnable');if(!autoBtn){autoBtn=document.createElement('button');autoBtn.id='pairAutoEnable';autoBtn.type='button';autoBtn.style.cssText='margin-top:10px;border:0;border-radius:9px;background:#25211e;color:#ffd02d;padding:10px 15px;font:800 15px sans-serif;cursor:pointer';document.getElementById('aiQrU').after(autoBtn);autoBtn.onclick=function(){if(!prepareAutoWindow()){status('請允許網站開啟彈出視窗，再按一次');return;}autoBtn.textContent='✓ 桌機 AI 自動開啟已啟用';};}autoBtn.textContent=aiWindow&&!aiWindow.closed?'✓ 桌機 AI 自動開啟已啟用':'啟用自動開啟（會開啟同步分頁）';
  }};
  if(pairId&&/^[A-Za-z0-9_-]{22}$/.test(pairId)&&token){history.replaceState(null,'','#'+hash[1]+'~'+token);connect(pairId,token,false).catch(()=>status('同步連線失敗，請重新掃碼'));}
  else if(pairId){status('配對資訊不完整，請回到桌機重新掃碼');}
