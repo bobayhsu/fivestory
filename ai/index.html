@@ -2189,7 +2189,7 @@ var b=document.getElementById('fsBack');if(b)b.onclick=function(){history.length
  var YT=/(https?:\/\/)?(www\.|m\.)?(youtube\.com\/(watch\?|shorts\/|live\/)|youtu\.be\/)\S+/i;
  function isYT(){return YT.test(ta.value.trim());}
  function youtubeId(url){var u,host='';try{u=new URL(url);host=u.hostname.toLowerCase();if(host==='youtu.be'||host==='www.youtu.be')return u.pathname.split('/')[1]||'';if(host==='youtube.com'||host==='www.youtube.com'||host==='m.youtube.com'||host==='youtube-nocookie.com'||host==='www.youtube-nocookie.com')return u.pathname==='/watch'?(u.searchParams.get('v')||''):(u.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]+)/)||[])[1]||'';}catch(_){}return '';}
- function renderPromptVideo(){var source=(v2on()?v2own.value:editorStory()).trim(),url=(source.match(/https?:\/\/[^\s<]+/i)||[])[0]||source,id=youtubeId(url);if(!v2on()||!isYT()||!/^[\w-]{11}$/.test(id)){v2video.innerHTML='';return;}var f=window.__bsStory!=null&&FILMS[window.__bsStory],name=f?f[0]:'目前影片';v2video.innerHTML='<div class="arVideoLabel">▶ 影片預覽｜《'+escapeHtml(name)+'》　<a href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener noreferrer" style="color:#fff;text-decoration:underline">無法播放？在 YouTube 觀看 ↗</a></div><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?rel=0&playsinline=1" title="播放《'+escapeHtml(name)+'》" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';}
+ function renderPromptVideo(){var source=(v2on()?v2own.value:editorStory()).trim(),url=(source.match(/https?:\/\/[^\s<]+/i)||[])[0]||source,id=youtubeId(url);if(!v2on()||!isYT()||!/^[\w-]{11}$/.test(id)){v2video.innerHTML='';v2video.dataset.id='';return;}if(v2video.dataset.id===id&&v2video.querySelector('iframe'))return;v2video.dataset.id=id;var f=window.__bsStory!=null&&FILMS[window.__bsStory],name=f?f[0]:'目前影片';v2video.innerHTML='<div class="arVideoLabel">▶ 影片預覽｜《'+escapeHtml(name)+'》　<a href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener noreferrer" style="color:#fff;text-decoration:underline">無法播放？在 YouTube 觀看 ↗</a></div><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?rel=0&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)+'" title="播放《'+escapeHtml(name)+'》" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';}
  function full(){return ta.value.trim();}
  function editorStory(){var nm=FILMS.map(function(f){return f[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}).join('|');var m=ta.value.match(new RegExp('\\n\\n(?:我的故事|'+nm+'|Giving|Violinist|Snake|Woodpecker|Christmas|Puzzle|Star|Titus|Fish|Leave me|【我的故事】|【《[^】]+》】)\\n'));return m?ta.value.slice(m.index+m[0].length):'';}
  function compose(storyText){var t=TASKS[cur];if(!t)return '';refreshSel();var yt=YT.test(storyText);
@@ -2281,6 +2281,7 @@ var b=document.getElementById('fsBack');if(b)b.onclick=function(){history.length
  }
  /* 掛在 window 捕捉階段：比投影片翻頁、同步、手機閱讀版的處理都早，避免打字或點按被當成翻頁 */
  window.addEventListener('click',function(e){
+  if(e.target.closest&&e.target.closest('.pairVideoControls'))return;
   var r=e.target.closest&&e.target.closest('.aiRunBtn,.aiRunRow');
   if(r){e.preventDefault();e.stopPropagation();var id=r.dataset.slide||((r.closest('.slide')||{}).id);open(id);return;}
   if(!box.contains(e.target))return;
@@ -2744,19 +2745,50 @@ body.qrPractice #reader,body.qrPractice #aiRun,body.qrPractice #fsbar,body.qrPra
  var n=parseInt(location.hash.slice(1),10),ids=['ai-bullseye','ai-order','ai-filter','ai-compare','ai-merge'],names=['靶心人','換順序','套濾鏡','心結人','二合一'];
  if(n<2||n>6||!window.__aiRun)return;
  var id=ids[n-2],host=document.createElement('main');document.body.classList.add('qrPractice');host.className='phonePractice';
- host.innerHTML='<header><div class="eyebrow">故事課・手機實作</div><h1></h1><p>選一個故事，或輸入自己的故事，再選擇 AI 開始練習。</p></header><details class="panel"><summary>查看公式與步驟</summary><ol class="steps"></ol></details><section class="panel"><h2>選擇練習故事</h2><p>也可以不選素材，直接在下方輸入自己的故事。</p><div class="choices"></div><div class="extra"></div><label for="phoneStory">你的故事或 YouTube 網址</label><textarea id="phoneStory" placeholder="在這裡輸入、貼上故事或 YouTube 影片網址"></textarea><a class="videoLink" target="_blank" rel="noopener noreferrer">在 YouTube 觀看影片 ↗</a></section><section class="panel"><h2>選擇 AI</h2><p>影片建議使用 Gemini，並確認 AI 能夠觀看影片。</p><div class="aiButtons"><button type="button" data-provider="claude">Claude</button><button type="button" data-provider="gemini">Gemini</button><button type="button" data-provider="chatgpt">ChatGPT</button></div><p class="hint">提示詞會一起準備好；如未自動帶入，請在 AI 對話框貼上。</p><p class="notice" role="status" aria-live="polite"></p></section>';
+ host.innerHTML='<header><div class="eyebrow">故事課・手機實作</div><h1></h1><p>選一個故事，或輸入自己的故事，再選擇 AI 開始練習。</p></header><details class="panel"><summary>查看公式與步驟</summary><ol class="steps"></ol></details><section class="panel"><h2>選擇練習故事</h2><p>也可以不選素材，直接在下方輸入自己的故事。</p><div class="choices"></div><div class="extra"></div><div class="phoneVideo"></div><label for="phoneStory">你的故事或 YouTube 網址</label><textarea id="phoneStory" placeholder="在這裡輸入、貼上故事或 YouTube 影片網址"></textarea><a class="videoLink" target="_blank" rel="noopener noreferrer">在 YouTube 觀看影片 ↗</a></section><section class="panel"><h2>選擇 AI</h2><p>影片建議使用 Gemini，並確認 AI 能夠觀看影片。</p><div class="aiButtons"><button type="button" data-provider="claude">Claude</button><button type="button" data-provider="gemini">Gemini</button><button type="button" data-provider="chatgpt">ChatGPT</button></div><p class="hint">提示詞會一起準備好；如未自動帶入，請在 AI 對話框貼上。</p><p class="notice" role="status" aria-live="polite"></p></section>';
  host.querySelector('h1').textContent=names[n-2];document.body.appendChild(host);
  var steps=['目標｜主角想要什麼？','阻礙｜什麼擋住了他？','努力｜他怎麼做？','結果｜成功了嗎？','意外｜發生什麼想不到的事？','轉彎｜情節怎麼轉向？','結局｜最後怎麼了？'];
  if(n===5||n===6)steps=['目標 ↔ 渴望','阻礙 ↔ 顧忌','努力 ↔ 兩難','結果 ↔ 抗拒','意外 ↔ 刺痛','轉彎 ↔ 抉擇','結局 ↔ 承擔'];
  steps.forEach(function(x){var li=document.createElement('li');li.textContent=x;host.querySelector('.steps').appendChild(li);});
  var story=host.querySelector('textarea'),link=host.querySelector('.videoLink'),notice=host.querySelector('.notice'),sels=[];
  window.__aiRun.open(id);
- function sync(){var text=story.value.trim(),m=text.match(/https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/watch\?[^\s]+|youtu\.be\/[^\s]+)/i);link.classList.toggle('visible',!!m);if(m)link.href=m[0];window.__aiRun.setStory(story.value);notice.textContent='';}
+ function sync(){var text=story.value.trim(),m=text.match(/https?:\/\/[^\s<]+/i),id='';if(m)try{var u=new URL(m[0]),h=u.hostname.toLowerCase();if(h==='youtu.be'||h==='www.youtu.be')id=u.pathname.slice(1).split('/')[0];else if(['youtube.com','www.youtube.com','m.youtube.com','youtube-nocookie.com','www.youtube-nocookie.com'].includes(h))id=u.pathname==='/watch'?u.searchParams.get('v'):(u.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]+)/)||[])[1];}catch(_){}if(!/^[\w-]{11}$/.test(id||''))id='';link.classList.toggle('visible',!!id);if(id)link.href='https://www.youtube.com/watch?v='+id;var pv=host.querySelector('.phoneVideo');if(pv.dataset.id!==id){pv.dataset.id=id;pv.classList.toggle('show',!!id);pv.innerHTML=id?'<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?rel=0&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)+'" title="影片播放" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>':'';}window.__aiRun.setStory(story.value);notice.textContent='';}
  var src=document.querySelectorAll('#ai-bullseye .bsCat');
  src.forEach(function(original){var s=original.cloneNode(true);s.removeAttribute('id');s.setAttribute('aria-label',original.getAttribute('aria-label'));s.value='';host.querySelector('.choices').appendChild(s);sels.push(s);s.addEventListener('change',function(){if(!s.value)return;sels.forEach(function(other){if(other!==s)other.value='';});var f=window.__bsFilms[+s.value];window.__bsStory=+s.value;story.value=f?(f[2]||f[1]):'';sync();});});
  if(n===3||n===4){var selector=n===3?'#ai-order .aiOrd':'#ai-filter .aiPlots .pl',items=document.querySelectorAll(selector),extra=host.querySelector('.extra'),lab=document.createElement('label'),s=document.createElement('select');lab.textContent=n===3?'選擇故事順序':'選擇劇情模式';lab.htmlFor='phoneMode';s.id='phoneMode';items.forEach(function(item,i){var o=document.createElement('option');o.value=i;o.textContent=item.textContent.replace(/\s+/g,' ').trim();if(item.classList.contains('hot'))o.selected=true;s.appendChild(o);});extra.appendChild(lab);extra.appendChild(s);s.addEventListener('change',function(){items[+s.value].click();sync();});}
  story.addEventListener('input',sync);
  host.querySelectorAll('[data-provider]').forEach(function(b){b.addEventListener('click',function(){if(!story.value.trim()){notice.textContent='請先選擇故事，或輸入自己的故事。';story.focus();return;}window.__aiRun.go(b.dataset.provider);var m=document.querySelector('#aiRun .arMsg');notice.textContent=m?m.textContent:'';});});
+})();
+</script>
+
+
+<style>
+.pairVideoControls{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;background:#211e1b;padding:7px}
+.pairVideoControls button{border:0;border-radius:7px;background:#f6c728;color:#211e1b;font:800 15px/1.2 sans-serif;padding:8px 10px;cursor:pointer;min-height:38px}
+.pairVideoControls button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.pairVideoHint{background:#211e1b;color:#f5e5bd;font:13px/1.4 sans-serif;padding:0 8px 7px;text-align:center}
+.phoneVideo{display:none;margin-top:12px;overflow:hidden;border-radius:10px;background:#111}
+.phoneVideo.show{display:block}.phoneVideo iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+#aiRun.inPanel .pairVideoControls button{font-size:18px;padding:7px 12px}
+</style>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+/* 共用影片播放器：以專用按鍵傳送播放狀態，而非控制 YouTube 外部頁面。 */
+(function(){
+ 'use strict';
+ let player=null,frame=null,initializing=null,pending=null,suppressUntil=0,lastState=-1;
+ const code=/^[A-Za-z0-9_-]{11}$/;
+ function idOf(src){try{let u=new URL(src,location.href),m=u.pathname.match(/^\/embed\/([\w-]{11})/);return m?m[1]:'';}catch(_){return '';}}
+ function activeFrame(){let ph=document.querySelector('.phonePractice .phoneVideo iframe');return ph||document.querySelector('#aiRun.inPanel .arVideoPreview iframe');}
+ function notice(message){document.querySelectorAll('.pairVideoHint').forEach(el=>el.textContent=message);}
+ function buttons(host){if(host.querySelector('.pairVideoControls'))return;let bar=document.createElement('div');bar.className='pairVideoControls';bar.setAttribute('aria-label','影片同步控制');[['back','⏪ 10 秒'],['play','▶ 播放'],['pause','Ⅱ 暫停'],['forward','10 秒 ⏩']].forEach(([act,label])=>{let b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.videoAction=act;b.onclick=function(e){e.preventDefault();e.stopPropagation();command(act);};bar.appendChild(b);});let hint=document.createElement('div');hint.className='pairVideoHint';hint.textContent='使用此處按鍵同步；若無法自動播放，請在該裝置按播放。';host.appendChild(bar);host.appendChild(hint);}
+ function attach(){let f=activeFrame();if(!f){frame=null;player=null;initializing=null;return;}let host=f.closest('.phoneVideo,.arVideoPreview');if(host)buttons(host);if(f===frame&&(player||initializing===f))return;if(!window.YT||!window.YT.Player)return;frame=f;player=null;initializing=f;let thisFrame=f;try{new YT.Player(f,{events:{onReady:function(e){if(frame!==thisFrame)return;initializing=null;player=e.target;if(pending&&pending.videoId===idOf(frame.src)){let cmd=pending;pending=null;perform(cmd);}},onStateChange:function(e){if(frame!==thisFrame||Date.now()<suppressUntil)return;if(e.data!==1&&e.data!==2)return;if(e.data===lastState)return;lastState=e.data;let id=idOf(frame.src),t=Number(e.target.getCurrentTime())||0;send({videoId:id,action:e.data===1?'play':'pause',position:t});},onAutoplayBlocked:function(){notice('此裝置阻擋自動播放，請按此處的播放鍵。');},onError:function(){initializing=null;notice('影片無法嵌入播放，可使用 YouTube 連結觀看。');}}});}catch(_){initializing=null;notice('播放器載入中，請稍候再按播放。');}}
+ function perform(cmd){if(!frame||idOf(frame.src)!==cmd.videoId||!player||typeof player.seekTo!=='function'){pending=cmd;attach();return;}try{suppressUntil=Date.now()+1800;let pos=Math.max(0,Number(cmd.position)||0);if(cmd.action==='play'&&Number.isFinite(cmd.sentAt))pos+=Math.max(0,Math.min(5,(Date.now()-cmd.sentAt)/1000));player.seekTo(pos,true);if(cmd.action==='play'){lastState=1;player.playVideo();}else if(cmd.action==='pause'){lastState=2;player.pauseVideo();}else if(cmd.action==='seek'&&cmd.playing){lastState=1;player.playVideo();}else{lastState=2;player.pauseVideo();}}catch(_){pending=cmd;}}
+ function send(cmd){if(!code.test(cmd.videoId))return;cmd.id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);cmd.sentAt=Date.now();if(window.__practicePair&&window.__practicePair.videoCommand)window.__practicePair.videoCommand(cmd);}
+ function command(action){attach();if(!frame){notice('請先選擇影片。');return;}let id=idOf(frame.src);if(!code.test(id))return;let pos=player&&typeof player.getCurrentTime==='function'?Number(player.getCurrentTime())||0:0,playing=player&&typeof player.getPlayerState==='function'&&player.getPlayerState()===1;let cmd={videoId:id,action:action,position:pos,playing:!!playing};if(action==='back'||action==='forward'){cmd.action='seek';cmd.position=Math.max(0,pos+(action==='back'?-10:10));}perform(cmd);send(cmd);}
+ window.__pairedVideo={attach:attach,receive:function(cmd){if(cmd&&code.test(cmd.videoId)&&['play','pause','seek'].includes(cmd.action))perform(cmd);}};
+ let old=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=function(){if(typeof old==='function')old();attach();};
+ new MutationObserver(attach).observe(document.body,{childList:true,subtree:true});attach();
 })();
 </script>
 
@@ -2772,7 +2804,7 @@ body.qrPractice #reader,body.qrPractice #aiRun,body.qrPractice #fsbar,body.qrPra
  const ids=['ai-bullseye','ai-order','ai-filter','ai-compare','ai-merge'];
  const params=new URLSearchParams(location.search), pairId=params.get('pair');
  const hash=(window.__pairHash||location.hash).match(/^#([2-6])~([A-Za-z0-9_-]{43})$/);
- let token=hash&&hash[2], room=pairId, ref=null, key=null, last='', applying=false, ready=false, timeout=null, serial=0, chosenAI='', online=false, hasDesktop=false, hasMobile=false, menu=null, aiEvent='', aiWindow=null, firstRemote=!!pairId;
+ let token=hash&&hash[2], room=pairId, ref=null, key=null, last='', applying=false, ready=false, timeout=null, serial=0, chosenAI='', online=false, hasDesktop=false, hasMobile=false, menu=null, aiEvent='', aiWindow=null, firstRemote=!!pairId, videoCmd=null, seenVideo='';
  const node=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
  const enc=new TextEncoder(),dec=new TextDecoder();
  const encode=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -2785,7 +2817,7 @@ body.qrPractice #reader,body.qrPractice #aiRun,body.qrPractice #fsbar,body.qrPra
   const input=phone?phone.querySelector('#phoneStory'):document.querySelector('#arOwn');
   if(active<2||active>6||!input)return null;
   return {unit:active,story:input.value,selected:window.__bsStory==null?null:Number(window.__bsStory),
-    order:window.__aiOrd?.n||'',plot:window.__aiPlot?.name||'',ai:chosenAI,aiEvent:aiEvent,menu:menu,prompt:window.__aiRun.text()};
+    order:window.__aiOrd?.n||'',plot:window.__aiPlot?.name||'',ai:chosenAI,aiEvent:aiEvent,menu:menu,video:videoCmd,prompt:window.__aiRun.text()};
  }
  function showAI(fromRemote){document.querySelectorAll('#aiRun .arBtns [data-ai], .phonePractice [data-provider]').forEach(b=>{let on=(b.dataset.ai||b.dataset.provider)===chosenAI;b.classList.toggle('pair-ai-picked',on);b.setAttribute('aria-pressed',String(on));});
   let note=document.getElementById('pairAiNotice');if(!note){note=document.createElement('div');note.id='pairAiNotice';note.setAttribute('role','status');note.style.cssText='display:none;position:fixed;right:12px;bottom:14px;z-index:2147480001;background:#fff8e1;color:#241d12;border:2px solid #e9ad16;border-radius:12px;padding:10px 12px;box-shadow:0 6px 22px #0004;font:700 15px/1.5 sans-serif;max-width:min(340px,calc(100vw - 24px))';let label=document.createElement('div');label.className='pairAiLabel';let button=document.createElement('button');button.type='button';button.style.cssText='margin-top:6px;padding:8px 16px;border:0;border-radius:8px;background:#24211e;color:#fff;font:800 15px sans-serif;cursor:pointer';button.onclick=function(){note.style.display='none';window.__aiRun.go(chosenAI);};note.append(label,button);document.body.appendChild(note);}
@@ -2820,6 +2852,7 @@ body.qrPractice #reader,body.qrPractice #aiRun,body.qrPractice #fsbar,body.qrPra
    }else{window.__aiRun.setStory(s.story);let x=document.getElementById('arOwn');if(x)x.dispatchEvent(new Event('input',{bubbles:true}));}
    if(typeof s.prompt==='string'&&s.prompt.length<=200000)window.__aiRun.text(s.prompt);
    let previousAI=chosenAI,previousEvent=aiEvent;chosenAI=['claude','gemini','chatgpt'].includes(s.ai)?s.ai:'';aiEvent=typeof s.aiEvent==='string'?s.aiEvent:'';menu=s.menu&&typeof s.menu==='object'?s.menu:null;showRemoteMenu(menu);let fresh=chosenAI&&(aiEvent?aiEvent!==previousEvent:chosenAI!==previousAI);let notify=!firstRemote&&fresh;firstRemote=false;if(notify)tryAutoAI(chosenAI,s.prompt);showAI(notify?true:null);
+   videoCmd=s.video&&typeof s.video==='object'?s.video:null;if(videoCmd&&typeof videoCmd.id==='string'&&videoCmd.id!==seenVideo){seenVideo=videoCmd.id;window.__pairedVideo?.receive(videoCmd);}
    last=JSON.stringify(snapshot());
   }finally{applying=false;}
  }
@@ -2848,7 +2881,7 @@ body.qrPractice #reader,body.qrPractice #aiRun,body.qrPractice #fsbar,body.qrPra
   setInterval(()=>{if(!ready||applying)return;let s=snapshot();if(s&&JSON.stringify(s)!==last){clearTimeout(timeout);timeout=setTimeout(write,350);}},500);
   status('同步連線中…');
  }
- window.__practicePair={selectAI:function(ai){if(!ready||!['claude','gemini','chatgpt'].includes(ai))return;chosenAI=ai;aiEvent=node+'-'+Date.now().toString(36);showAI(false);clearTimeout(timeout);write();},qr:async function(url){
+ window.__practicePair={videoCommand:function(cmd){if(!ready||!cmd||typeof cmd.id!=='string')return;videoCmd=cmd;seenVideo=cmd.id;clearTimeout(timeout);write();},selectAI:function(ai){if(!ready||!['claude','gemini','chatgpt'].includes(ai))return;chosenAI=ai;aiEvent=node+'-'+Date.now().toString(36);showAI(false);clearTimeout(timeout);write();},qr:async function(url){
   if(!crypto.subtle||typeof QRCode==='undefined'){status('同步功能載入失敗，請重新整理');return;}
   if(!room){room=encode(crypto.getRandomValues(new Uint8Array(16)));token=encode(crypto.getRandomValues(new Uint8Array(32)));await connect(room,token,true);}
   let previous=snapshot(),n=Number(new URL(url).hash.slice(1));window.AiSync.set(String(n-1));window.__aiRun.open(ids[n-2]);if(previous)window.__aiRun.setStory(previous.story);last='';await write();
