@@ -1634,6 +1634,7 @@ html:not(.left-tools-closed) #stage a.navPill[data-ai],html:not(.left-tools-clos
     }
   }
   function toggle(){mode=(mode+1)%3;apply();}
+  window.__xinjieModeSync={get:function(){return mode;},set:function(m){m=Number(m)||0;if(m!==mode){mode=m;apply();}}};
   var aiBtn=document.getElementById('xinjieAiBtn');
   var aiHashes=['#2','#5','#6'];
   if(aiBtn)aiBtn.addEventListener('click',function(e){
