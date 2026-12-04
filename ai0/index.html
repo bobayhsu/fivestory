@@ -2631,18 +2631,8 @@ document.addEventListener('mouseleave',hide);})();
 .pokerReset:hover,.pokerReset:focus-visible{background:#F5C518;outline:2px solid #C41F27}
 .pokerReset svg{width:30px;height:30px}
 .slide.ai.v2 .bsPick .bsOwn2{width:58px;height:58px;padding:0;display:grid;place-items:center;font-size:30px}
-#aiLibraryTools{position:fixed;left:auto;right:var(--tool-edge,40px);top:max(180px,calc(50% - 128px));transform:translateY(-50%);z-index:9992;display:flex;flex-direction:row-reverse;align-items:center;font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif}
-#aiLibraryToggle{border:1px solid #6E6250;border-radius:10px 0 0 10px;background:#292521;color:#F5C518;font:800 17px/1.25 'Noto Sans TC',sans-serif;padding:15px 10px;cursor:pointer;box-shadow:0 4px 14px #0004;writing-mode:vertical-rl;letter-spacing:2px}
-#aiLibraryToggle:hover,#aiLibraryToggle[aria-expanded="true"]{background:#F5C518;color:#1E1C1A}
-#aiLibraryPanel{width:210px;padding:12px;background:#292521;border:1px solid #6E6250;border-radius:12px 0 0 12px;box-shadow:0 8px 24px #0005}
-#aiLibraryPanel{transform:translateY(70px);max-height:calc(100vh - 150px);overflow-y:auto}
-#aiLibraryPanel[hidden]{display:none!important}
-#aiLibraryPanel label{display:block;color:#F5C518;font-weight:800;font-size:14px;margin:4px 0}
-#aiLibraryPanel select{display:block;width:100%;height:40px;border:1px solid #ded6cc;border-radius:7px;background:#F1ECE4;color:#24211E;font:700 16px 'Noto Sans TC',sans-serif;padding:0 8px;margin-bottom:8px}
 #aiStoryTools{top:max(290px,50%)}
 #aiClassTools{top:max(400px,calc(50% + 128px))}
-#aiLibraryTools:has(#aiLibraryToggle[aria-expanded="true"]){z-index:9993}
-html.fsL #aiLibraryTools,body.reader #aiLibraryTools{display:none!important}
 </style>
 <script>
 /* 每種花色對應素材庫一類，A 至 K 依序載入前十三個故事。 */
@@ -2669,22 +2659,6 @@ html.fsL #aiLibraryTools,body.reader #aiLibraryTools{display:none!important}
   reset.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var own=pk.querySelector('.bsOwn2');if(own)own.click();suits.forEach(function(_,i){syncCard(i,'');});['aiLibraryToggle','aiStoryToggle','aiClassToggle'].forEach(function(id){var b=document.getElementById(id);if(b&&b.getAttribute('aria-expanded')==='true')b.click();});if(document.documentElement.classList.contains('fsR')){var zoom=document.querySelector('#aiRun .fsBtn.inCard');if(zoom)zoom.click();}});
   pk.insertBefore(reset,pk.querySelector('.bsOwn2').nextSibling);
  });
- var drawer=document.createElement('div');drawer.id='aiLibraryTools';
- var toggle=document.createElement('button');toggle.id='aiLibraryToggle';toggle.type='button';toggle.textContent='素材庫 ›';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','aiLibraryPanel');
- var panel=document.createElement('div');panel.id='aiLibraryPanel';panel.hidden=true;drawer.appendChild(toggle);drawer.appendChild(panel);document.body.appendChild(drawer);
- function setOpen(open){
-  if(open){
-   panel.replaceChildren();
-   var active=stage.querySelector(':scope > .slide.ai.v2.active'), cats=active&&active.querySelectorAll('.bsPick .bsCat');
-   if(cats)cats.forEach(function(original){var label=document.createElement('label');label.textContent=original.getAttribute('aria-label');var copy=original.cloneNode(true);copy.value=original.value;copy.addEventListener('change',function(){original.value=copy.value;librarySelecting=true;try{original.dispatchEvent(new Event('change'));}finally{librarySelecting=false;}var opt=copy.options[copy.selectedIndex];libraryStory=copy.value&&opt?{i:Number(original.dataset.k),name:opt.textContent.replace(/^\s*\d+\.\s*/,'')}:null;syncCard(-1,'');setOpen(false);});label.appendChild(copy);panel.appendChild(label);});
-  }
-  panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'收合 ‹':'素材庫 ›';
- }
- function sync(){var active=stage.querySelector(':scope > .slide.ai.v2.active');drawer.style.display=active?'':'none';if(!active||!panel.hidden)setOpen(false);}
- toggle.addEventListener('click',function(e){e.stopPropagation();setOpen(panel.hidden);});
- document.addEventListener('click',function(e){if(!drawer.contains(e.target)&&!panel.hidden)setOpen(false);});
- document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden){setOpen(false);toggle.focus();}});
- new MutationObserver(sync).observe(stage,{childList:false,attributes:true,subtree:true,attributeFilter:['class']});sync();
 })();
 </script>
 <script>/* 開啟一個側欄時收合其他側欄。 */
