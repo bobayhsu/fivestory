@@ -2465,10 +2465,10 @@ var b=document.getElementById('fsBack');if(b)b.onclick=function(){history.length
   var CATS=[['影片',vid],['文字',txt],['虛構人物',pf],['真實人物',pr]];
   var cats=document.createElement('div');cats.className='bsCats';
   /* 2026-12-01 原本精選裡的童話、經典名篇也歸到對應分組（排在該組最前面） */
-  var MOVE={'小美人魚':'tf','三隻小豬':'tf','聖誕禮物':'tk','項鍊':'tk','一碗陽春麵':'tk','世界拼圖':'tk'};var gOf=function(c){return c.dataset.g||MOVE[c.textContent.replace(/^[▶文]/,'').trim()]||'';};
-  var numberedOpt=function(c,i){return '<option value="'+c.dataset.bs+'">'+(i+1)+'. '+c.textContent.replace(/^[▶文]/,'').trim()+'</option>';};
+  var MOVE={'小美人魚':'tf','三隻小豬':'tf','聖誕禮物':'tk','項鍊':'tk','一碗陽春麵':'tk'};var gOf=function(c){return c.dataset.g||MOVE[c.textContent.replace(/^[▶文]/,'').trim()]||'';};
+  var numberedOpt=function(c,i){var t=c.textContent.replace(/^[▶文]/,'').trim();if(t==='世界拼圖')t='世界地圖';return '<option value="'+c.dataset.bs+'">'+(i+1)+'. '+t+'</option>';};
   var grp=function(l){var a=l.filter(function(c){return !gOf(c);}),f=l.filter(function(c){return gOf(c)==='tf';}),t=l.filter(function(c){return gOf(c)==='tk';});if(!f.length&&!t.length)return l.map(numberedOpt).join('');return '<optgroup label="精選故事（'+a.length+'）">'+a.map(numberedOpt).join('')+'</optgroup><optgroup label="童話（'+f.length+'）">'+f.map(numberedOpt).join('')+'</optgroup><optgroup label="知名故事（'+t.length+'）">'+t.map(numberedOpt).join('')+'</optgroup>';};
-  var videoGrp=function(l){var groups=[['精選影片',l.filter(function(c){return !c.dataset.g;})],['家庭影片',l.filter(function(c){return c.dataset.g==='family';})],['婚禮影片',l.filter(function(c){return c.dataset.g==='wedding';})]];return groups.filter(function(g){return g[1].length;}).map(function(g){return '<optgroup label="'+g[0]+'（'+g[1].length+'）">'+g[1].map(numberedOpt).join('')+'</optgroup>';}).join('');};
+  var videoGrp=function(l){var main=l.filter(function(c){return !c.dataset.g;});if(main.length>=3){var tmp=main[0];main[0]=main[2];main[2]=tmp;}var groups=[['精選影片',main],['家庭影片',l.filter(function(c){return c.dataset.g==='family';})],['婚禮影片',l.filter(function(c){return c.dataset.g==='wedding';})]];return groups.filter(function(g){return g[1].length;}).map(function(g){return '<optgroup label="'+g[0]+'（'+g[1].length+'）">'+g[1].map(numberedOpt).join('')+'</optgroup>';}).join('');};
   cats.innerHTML=CATS.map(function(c,k){var items=k===0?videoGrp(c[1]):k===1?grp(c[1]):c[1].map(numberedOpt).join('');return '<div class="bsCatShell"><select class="bsCat" data-k="'+k+'" aria-label="'+c[0]+'"><option value="" hidden>'+c[0]+' ('+c[1].length+')</option>'+items+'</select><span class="bsCatPlaceholder" aria-hidden="true">'+c[0]+' <small>('+c[1].length+')</small></span></div>';}).join('');
   drop.style.display='none';drop.after(cats);
   var catSel=[].slice.call(cats.querySelectorAll('.bsCat'));
@@ -2900,6 +2900,38 @@ body.qrPractice #reader,body.qrPractice #aiRun,body.qrPractice #fsbar,body.qrPra
 
 
 </script>
-<style>#aiRun .arBtns .pair-ai-picked,.phonePractice .aiButtons .pair-ai-picked{outline:3px solid #ffd02d!important;outline-offset:1px}.pair-ai-picked::after{content:' ✓ 已選';font-size:.72em}</style>
+<style>#aiRun .arBtns .pair-ai-picked,.phonePractice .aiButtons .pair-ai-picked{outline:3px solid #ffd02d!important;outline-offset:1px}.pair-ai-picked::after{content:' ✓ 已選';font-size:.72em}#aiLibraryTools,#aiStoryTools,#aiClassTools,#aiLibraryToggle,#aiStoryToggle,#aiClassToggle{display:none!important}</style>
+<script>
+(function(){
+  var sp=new URLSearchParams(location.search);
+  var story=sp.get('story')||'';
+  var cat=sp.get('cat')||'1';
+  var showPrompt=sp.get('showPrompt')==='1';
+  if(!story&&!showPrompt)return;
+  setTimeout(function(){
+    if(story){
+      var active=document.querySelector('#stage > .slide.ai.v2.active')||document;
+      var sel=active.querySelector('.bsCat[data-k="'+cat+'"]');
+      if(sel){
+        for(var i=0;i<sel.options.length;i++){
+          if(sel.options[i].textContent.indexOf(story)>=0){
+            sel.value=sel.options[i].value;
+            sel.dispatchEvent(new Event('change'));
+            break;
+          }
+        }
+      }
+    }
+    if(showPrompt){
+      setTimeout(function(){
+        var btns=document.querySelectorAll('#aiRun button');
+        for(var j=0;j<btns.length;j++){
+          if(btns[j].textContent.indexOf('查看指令')>=0){btns[j].click();break;}
+        }
+      },120);
+    }
+  },250);
+})();
+</script>
 </body>
 </html>
