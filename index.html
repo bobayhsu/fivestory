@@ -1636,7 +1636,21 @@ html:not(.left-tools-closed) #stage a.navPill[data-ai],html:not(.left-tools-clos
   function toggle(){mode=(mode+1)%3;apply();}
   window.__xinjieModeSync={get:function(){return mode;},set:function(m){m=Number(m)||0;if(m!==mode){mode=m;apply();}}};
   var aiBtn=document.getElementById('xinjieAiBtn');
+  var aiModal=document.getElementById('aiStudioModal');
+  var aiFrame=document.getElementById('aiStudioFrame');
+  var aiClose=document.getElementById('aiStudioClose');
   var aiHashes=['#2','#5','#6'];
+  var syncMode=new URLSearchParams(location.search).has('sync');
+  var aiOpenUrl='';
+  function openAiOverlay(url){
+    aiOpenUrl=url||'';
+    if(!aiModal||!aiFrame)return;
+    if(aiOpenUrl){aiFrame.src=aiOpenUrl;aiModal.style.display='flex';}
+    else{aiModal.style.display='none';aiFrame.src='about:blank';}
+  }
+  if(aiClose)aiClose.addEventListener('click',function(e){e.stopPropagation();openAiOverlay('');});
+  if(aiModal)aiModal.addEventListener('click',function(e){e.stopPropagation();if(e.target===aiModal)openAiOverlay('');});
+  window.addEventListener('keydown',function(e){if(e.key==='Escape'&&aiOpenUrl){e.preventDefault();e.stopImmediatePropagation();openAiOverlay('');}},true);
   if(aiBtn)aiBtn.addEventListener('click',function(e){
     e.stopPropagation();
     var story='',cat='1';
@@ -1645,7 +1659,9 @@ html:not(.left-tools-closed) #stage a.navPill[data-ai],html:not(.left-tools-clos
     else if(document.querySelector('#ov-girl.open')){story='田能久與大蛇精';cat='0';}
     else if(document.querySelector('#ov-star.open')){story='安海瑟薇';cat='1';}
     var q='?showPrompt=1'+(story?'&cat='+cat+'&story='+encodeURIComponent(story):'');
-    window.open('./ai/index.html'+q+aiHashes[mode],'_blank','noopener');
+    var url='./ai/index.html'+q+aiHashes[mode];
+    if(syncMode)openAiOverlay(url);
+    else window.open(url,'_blank','noopener');
   });
   var qrBtn=document.getElementById('xinjieQrBtn');
   var qrModal=document.getElementById('xinjieQrModal');
@@ -1658,12 +1674,14 @@ html:not(.left-tools-closed) #stage a.navPill[data-ai],html:not(.left-tools-clos
     'https://bobayhsu.github.io/fivestory/ai/#5',
     'https://bobayhsu.github.io/fivestory/ai/#6'
   ];
+  var qrCurTab=0;
   function setXjQr(m){
-    var u=qrUrls[m]||qrUrls[0];
+    qrCurTab=Number(m)||0;
+    var u=qrUrls[qrCurTab]||qrUrls[0];
     qrImg.src='https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=12&data='+encodeURIComponent(u);
     qrUrl.textContent=u;
     qrTabs.forEach(function(b){
-      var act=Number(b.dataset.m)===m;
+      var act=Number(b.dataset.m)===qrCurTab;
       b.style.background=act?'#1E1C1A':'#FFFFFF';
       b.style.color=act?'#FFFFFF':'#1E1C1A';
     });
@@ -1675,6 +1693,33 @@ html:not(.left-tools-closed) #stage a.navPill[data-ai],html:not(.left-tools-clos
     qrTabs.forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();setXjQr(Number(b.dataset.m));});});
     window.addEventListener('keydown',function(e){if(e.key==='Escape'&&qrModal.style.display==='flex'){e.preventDefault();e.stopImmediatePropagation();qrModal.style.display='none';}},true);
   }
+  window.__xinjieSync={
+    get:function(){
+      return {
+        mode:mode,
+        qrOpen:!!(qrModal&&qrModal.style.display==='flex'),
+        qrTab:qrCurTab,
+        leftToolsOpen:!document.documentElement.classList.contains('left-tools-closed'),
+        aiOpenUrl:aiOpenUrl
+      };
+    },
+    apply:function(st){
+      if(!st)return;
+      var m=Number(st.mode)||0;
+      if(m!==mode){mode=m;apply();}
+      if(qrModal){
+        if(st.qrOpen){if(qrModal.style.display!=='flex'||qrCurTab!==Number(st.qrTab))setXjQr(st.qrTab);qrModal.style.display='flex';}
+        else{qrModal.style.display='none';}
+      }
+      var wantOpen=!!st.leftToolsOpen;
+      var isClosed=document.documentElement.classList.contains('left-tools-closed');
+      if(wantOpen===isClosed){
+        document.documentElement.classList.toggle('left-tools-closed',!wantOpen);
+        var lt=document.getElementById('leftToolsTab');if(lt)lt.textContent=wantOpen?'收合 ‹':'工具庫 ›';
+      }
+      if((st.aiOpenUrl||'')!==aiOpenUrl)openAiOverlay(st.aiOpenUrl||'');
+    }
+  };
   var fsBtn=document.getElementById('xinjieFsBtn');
   if(fsBtn){
     fsBtn.addEventListener('click',function(e){

@@ -89,7 +89,8 @@ function capture(){
   externalPage:externalPage,
   timerMode:document.body.classList.contains('tmode'),
   timers:stableTimers(),
-  xinjieMode:window.__xinjieModeSync?window.__xinjieModeSync.get():0
+  xinjieMode:window.__xinjieModeSync?window.__xinjieModeSync.get():0,
+  xinjieState:window.__xinjieSync?window.__xinjieSync.get():null
  };
 }
 function apply(s){
@@ -116,6 +117,7 @@ function apply(s){
    window.__pvTimerSync?.apply(s.timers?.pv);
    window.__fmTimerSync?.apply(s.timers?.fm);
    if(typeof s.xinjieMode==='number')window.__xinjieModeSync?.set(s.xinjieMode);
+   if(s.xinjieState)window.__xinjieSync?.apply(s.xinjieState);
    history.replaceState(null,'','#'+(s.slide+1));
    latest=stable(capture());
  }finally{setTimeout(()=>applying=false,100);}
