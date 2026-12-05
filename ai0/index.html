@@ -1736,6 +1736,8 @@ html.fsR #stage > .slide.ai.v2.active > .aiGrid > .bsPick,html.fsR #stage > .sli
 #stage > .slide.ai.v2 > .aiGrid > .aiH:first-child{margin-top:22px!important}
 #stage > .slide.ai.v2::after{top:40px!important;bottom:60px!important}
 #stage > .slide.ai.v2 .aiGrid > .aiH .unitName{font-size:26px;font-weight:900;color:#1E1C1A;background:#F5C518;border:0;border-radius:7px;padding:5px 10px;margin-right:12px;white-space:nowrap;font-family:inherit;line-height:inherit;cursor:pointer;transition:transform .12s,filter .12s}
+#stage > .slide.ai.v2 .aiGrid > .aiH .unitName.unitLogo{background:#fff!important;padding:4px 8px!important;border-radius:12px!important;line-height:0!important;height:calc(100% - 16px)!important;display:inline-flex!important;align-items:center!important}
+#stage > .slide.ai.v2 .aiGrid > .aiH .unitName.unitLogo img{height:100%;max-height:116px;width:auto;display:block;object-fit:contain}
 #stage > .slide.ai.v2 .aiGrid > .aiH .unitName:hover{filter:brightness(1.08);transform:translateY(-1px)}
 #stage > .slide.ai.v2 .aiGrid > .aiH .unitName:active{transform:translateY(0)}
 /* 靶心人標題列放大並垂直置中。 */
@@ -1743,11 +1745,11 @@ html.fsR #stage > .slide.ai.v2.active > .aiGrid > .bsPick,html.fsR #stage > .sli
 #stage > #ai-bullseye.v2 .aiGrid > .aiH:first-child,#stage > #ai-bullseye.v2 .aiGrid > .aiC{width:100%;min-width:0;justify-self:stretch;box-sizing:border-box}
 #stage > #ai-bullseye.v2 .aiGrid > .aiH .unitName{font-size:32px;display:inline-flex;align-items:center}
 /* 八列使用相同格線尺寸，文字在各列中垂直置中。 */
-#stage > #ai-bullseye.v2 > .aiGrid,html.fsL #stage > #ai-bullseye.v2.active > .aiGrid{grid-template-rows:repeat(8,minmax(0,1fr))!important}
+#stage > #ai-bullseye.v2 > .aiGrid,html.fsL #stage > #ai-bullseye.v2.active > .aiGrid{grid-template-rows:minmax(0,2fr) repeat(7,minmax(0,1fr))!important}
 #stage > #ai-bullseye.v2 .aiGrid > .aiH:first-child{margin-top:0!important}
 #stage > #ai-bullseye.v2 .aiGrid > .aiH:first-child,#stage > #ai-bullseye.v2 .aiGrid > .aiC{height:100%!important;min-height:0;display:flex;align-items:center!important;align-self:stretch!important}
 /* 故事工具各單元套用相同列寬、標題高度與垂直對齊。 */
-#stage > :is(#ai-order,#ai-compare,#ai-merge).v2 > .aiGrid,html.fsL #stage > :is(#ai-order,#ai-compare,#ai-merge).v2.active > .aiGrid{grid-template-rows:repeat(8,minmax(0,1fr))!important}
+#stage > :is(#ai-order,#ai-compare,#ai-merge).v2 > .aiGrid,html.fsL #stage > :is(#ai-order,#ai-compare,#ai-merge).v2.active > .aiGrid{grid-template-rows:minmax(0,2fr) repeat(7,minmax(0,1fr))!important}
 #stage > #ai-filter.v2 > .aiGrid,html.fsL #stage > #ai-filter.v2.active > .aiGrid{grid-template-rows:minmax(0,1fr) minmax(0,7fr)!important}
 #stage > :is(#ai-order,#ai-filter,#ai-compare,#ai-merge).v2 .aiGrid > .aiH:first-child{width:100%;height:100%!important;min-width:0;min-height:0;margin-top:0!important;display:flex;align-items:center!important;align-self:stretch!important;justify-self:stretch;box-sizing:border-box;font-size:30px!important}
 #stage > :is(#ai-order,#ai-filter,#ai-compare,#ai-merge).v2 .aiGrid > .aiH .unitName{font-size:32px;display:inline-flex;align-items:center}
@@ -2525,9 +2527,9 @@ document.addEventListener('mouseleave',hide);})();
  var drawer=document.createElement('div');drawer.id='aiStoryTools';
  var toggle=document.createElement('button');toggle.id='aiStoryToggle';toggle.type='button';toggle.textContent='公式庫 ›';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','aiStoryPanel');
  var panel=document.createElement('div');panel.id='aiStoryPanel';panel.hidden=true;
- var cycleIds=['ai-bullseye','ai-compare','ai-merge'];
+ var cycleIds=['ai-bullseye','ai-compare','ai-merge'],unitLogos={'ai-bullseye':'../assets/bullseye-center.webp','ai-compare':'../assets/xinjie-logo.jpg','ai-merge':'../assets/merge-logo.jpg'};
  nav.querySelectorAll('.sd:not(.sdHome)').forEach(function(item){var id=item.dataset.go,name=item.textContent.trim(),section=document.getElementById(id),heading=section&&section.querySelector('.aiGrid > .aiH:not(.bsPick)');
-  if(heading){var label=document.createElement('button');label.type='button';label.className='unitName';label.textContent=name;var ci=cycleIds.indexOf(id);if(ci>=0){var nextId=cycleIds[(ci+1)%cycleIds.length],nextItem=nav.querySelector('.sd[data-go="'+nextId+'"]'),nextName=nextItem?nextItem.textContent.trim():'';label.title='點擊切換：'+nextName;label.setAttribute('aria-label',name+'（點擊切換到'+nextName+'）');label.addEventListener('click',function(e){e.stopPropagation();if(nextItem)nextItem.click();});}heading.insertBefore(label,heading.firstChild);}
+  if(heading){var label=document.createElement('button');label.type='button';label.className='unitName';if(unitLogos[id]){label.classList.add('unitLogo');var img=document.createElement('img');img.src=unitLogos[id];img.alt=name;label.appendChild(img);}else label.textContent=name;var ci=cycleIds.indexOf(id);if(ci>=0){var nextId=cycleIds[(ci+1)%cycleIds.length],nextItem=nav.querySelector('.sd[data-go="'+nextId+'"]'),nextName=nextItem?nextItem.textContent.trim():'';label.title='點擊切換：'+nextName;label.setAttribute('aria-label',name+'（點擊切換到'+nextName+'）');label.addEventListener('click',function(e){e.stopPropagation();if(nextItem)nextItem.click();});}heading.insertBefore(label,heading.firstChild);}
   var b=document.createElement('button');b.type='button';b.textContent=name;b.dataset.go=id;b.addEventListener('click',function(e){e.stopPropagation();setOpen(false);item.click();});panel.appendChild(b);
  });
  var qr=document.getElementById('aiQrBtn');
