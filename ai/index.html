@@ -1753,7 +1753,9 @@ html.fsL #aiClassTools{display:none!important}
 #stage:has(> .slide.ai.v2.active) #aiTop{display:none!important}
 #stage > .slide.ai.v2 > .aiGrid > .aiH:first-child{margin-top:22px!important}
 #stage > .slide.ai.v2::after{top:40px!important;bottom:60px!important}
-#stage > .slide.ai.v2 .aiGrid > .aiH .unitName{font-size:26px;font-weight:900;color:#1E1C1A;background:#F5C518;border-radius:7px;padding:5px 10px;margin-right:12px;white-space:nowrap}
+#stage > .slide.ai.v2 .aiGrid > .aiH .unitName{font-size:26px;font-weight:900;color:#1E1C1A;background:#F5C518;border:0;border-radius:7px;padding:5px 10px;margin-right:12px;white-space:nowrap;font-family:inherit;line-height:inherit;cursor:pointer;transition:transform .12s,filter .12s}
+#stage > .slide.ai.v2 .aiGrid > .aiH .unitName:hover{filter:brightness(1.08);transform:translateY(-1px)}
+#stage > .slide.ai.v2 .aiGrid > .aiH .unitName:active{transform:translateY(0)}
 /* 靶心人標題列放大並垂直置中。 */
 #stage > #ai-bullseye.v2 .aiGrid > .aiH:first-child{font-size:34px!important;display:flex;align-items:center;align-self:stretch!important}
 #stage > #ai-bullseye.v2 .aiGrid > .aiH:first-child,#stage > #ai-bullseye.v2 .aiGrid > .aiC{width:100%;min-width:0;justify-self:stretch;box-sizing:border-box}
@@ -2597,8 +2599,9 @@ document.addEventListener('mouseleave',hide);})();
  var drawer=document.createElement('div');drawer.id='aiStoryTools';
  var toggle=document.createElement('button');toggle.id='aiStoryToggle';toggle.type='button';toggle.textContent='公式庫 ›';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','aiStoryPanel');
  var panel=document.createElement('div');panel.id='aiStoryPanel';panel.hidden=true;
+ var cycleIds=['ai-bullseye','ai-compare','ai-merge'];
  nav.querySelectorAll('.sd:not(.sdHome)').forEach(function(item){var id=item.dataset.go,name=item.textContent.trim(),section=document.getElementById(id),heading=section&&section.querySelector('.aiGrid > .aiH:not(.bsPick)');
-  if(heading){var label=document.createElement('span');label.className='unitName';label.textContent=name;heading.insertBefore(label,heading.firstChild);}
+  if(heading){var label=document.createElement('button');label.type='button';label.className='unitName';label.textContent=name;var ci=cycleIds.indexOf(id);if(ci>=0){var nextId=cycleIds[(ci+1)%cycleIds.length],nextItem=nav.querySelector('.sd[data-go="'+nextId+'"]'),nextName=nextItem?nextItem.textContent.trim():'';label.title='點擊切換：'+nextName;label.setAttribute('aria-label',name+'（點擊切換到'+nextName+'）');label.addEventListener('click',function(e){e.stopPropagation();if(nextItem)nextItem.click();});}heading.insertBefore(label,heading.firstChild);}
   var b=document.createElement('button');b.type='button';b.textContent=name;b.dataset.go=id;b.addEventListener('click',function(e){e.stopPropagation();setOpen(false);item.click();});panel.appendChild(b);
  });
  drawer.appendChild(toggle);drawer.appendChild(panel);document.body.appendChild(drawer);
