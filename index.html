@@ -1566,9 +1566,11 @@ html.fs-idle #stage.course-entry-page a.navPill[href="https://bobayhsu.github.io
 .mg-mode .fwrap .hs{flex-direction:column!important;gap:0!important;padding:12px 10px!important;font-size:50px!important;line-height:1.15!important}
 .mg-mode .fwrap .hs .mg-top{display:block;color:#1E1C1A}
 .mg-mode .fwrap .hs .mg-sep{display:block;width:72%;border-top:3px dashed #666;margin:7px 0}
-.mg-mode .fwrap .hs .mg-bot{display:block;color:#C41F27}
+.mg-mode .fwrap .hs .mg-bot{display:block;color:#FFFFFF;-webkit-text-stroke:3.5px #1E1C1A;paint-order:stroke fill;text-shadow:0 2px 4px rgba(0,0,0,.35)}
+.mg-mode .fwrap .hs:nth-of-type(3){background:#C41F27!important}
 .mg-mode .fwrap .hs:nth-of-type(3)::before{background:#C41F27!important;color:#FFFFFF!important}
-.mg-mode .fwrap .hs:nth-of-type(5)::before{background:#C41F27!important;color:#FFFFFF!important}
+.mg-mode .fwrap .hs:nth-of-type(5){background:#E6C2A8!important;border:6px solid #EA580C!important;box-shadow:0 0 0 4px #1E1C1A,0 0 24px rgba(234,88,12,.3)!important}
+.mg-mode .fwrap .hs:nth-of-type(5)::before{background:#EA580C!important;color:#FFFFFF!important}
 #stage a.navPill[href="https://bobayhsu.github.io/bullseye/"],#stage a.navPill[data-course-types-entry],#stage a.navPill[data-ai],#stage a.navPill[data-ai2],#stage a.navPill[data-qr-btn],#stage #aiVariantBtn{z-index:130!important}
 html.left-tools-closed #stage.course-entry-page a.navPill[href="https://bobayhsu.github.io/bullseye/"],html.left-tools-closed #stage.course-entry-page a.navPill[data-course-types-entry],html.left-tools-closed #stage.course-entry-page a.navPill[data-ai],html.left-tools-closed #stage.course-entry-page a.navPill[data-ai2],html.left-tools-closed #stage.course-entry-page a.navPill[data-qr-btn],html.left-tools-closed #stage.course-entry-page #aiVariantBtn,html.left-tools-closed #stage a.navPill[href="https://bobayhsu.github.io/bullseye/"],html.left-tools-closed #stage a.navPill[data-course-types-entry],html.left-tools-closed #stage a.navPill[data-ai],html.left-tools-closed #stage a.navPill[data-ai2],html.left-tools-closed #stage a.navPill[data-qr-btn],html.left-tools-closed #stage #aiVariantBtn{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 html:not(.left-tools-closed) #stage a.navPill[href="https://bobayhsu.github.io/bullseye/"],html:not(.left-tools-closed) #stage a.navPill[data-course-types-entry],html:not(.left-tools-closed) #stage a.navPill[data-ai],html:not(.left-tools-closed) #stage #aiVariantBtn{display:flex!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
@@ -1589,6 +1591,12 @@ html.clean-stage #xinjieBar,html.clean-stage #xinjieQrBtn,html.clean-stage #xinj
 html.clean-stage #xinjieFsBtn{opacity:.28!important;transition:opacity .2s}
 html.clean-stage #xinjieFsBtn:hover{opacity:1!important}
 #ov-girl .fwrap > img.cl{transform:translateY(-22px) scale(0.96);transform-origin:center top}
+.fwrap .arrowTag{position:absolute;top:1.2%;z-index:8;padding:6px 22px;border-radius:999px;border:3px solid #1E1C1A;background:#FFFFFF;color:#1E1C1A;font:900 28px/1.2 'Noto Sans TC',sans-serif;letter-spacing:3px;white-space:nowrap;pointer-events:auto;cursor:pointer;user-select:none;box-shadow:0 4px 12px rgba(0,0,0,.14);transition:transform .15s}
+.fwrap .arrowTag:hover{transform:scale(1.06)}
+.fwrap .arrowTag.arrowStart{left:1.5%}
+.fwrap .arrowTag.arrowEnd{right:1.5%}
+.xj-mode .fwrap .arrowTag{background:#1E1C1A;color:#FFFFFF;border-color:#1E1C1A}
+.mg-mode .fwrap .arrowTag{background:#C41F27;color:#FFFFFF;border-color:#C41F27}
 </style>
 <script>
 (function(){
@@ -1601,11 +1609,28 @@ html.clean-stage #xinjieFsBtn:hover{opacity:1!important}
   var targets=[sec].concat([].slice.call(document.querySelectorAll('.ovPage')));
   var bWords=['目標','阻礙','努力','結果','意外','轉彎','結局'];
   var xWords=['渴望','顧忌','兩難','抗拒','刺痛','抉擇','承擔'];
+  var modeNames=['靶心人','心結人','二合一'];
   var mode=0; // 0: 靶心人公式, 1: 心結人公式, 2: 二合一公式
   function apply(){
     targets.forEach(function(t){
       t.classList.toggle('xj-mode',mode===1);
       t.classList.toggle('mg-mode',mode===2);
+      var fw=t.querySelector('.fwrap');
+      if(fw){
+        var bindTag=function(el){
+          el.setAttribute('title','切換靶心人公式／心結人公式／二合一公式（快捷鍵 X）');
+          el.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();toggle();},true);
+          ['mousedown','mouseup','pointerdown','pointerup','touchstart','touchend'].forEach(function(ev){
+            el.addEventListener(ev,function(e){e.stopPropagation();e.stopImmediatePropagation();},true);
+          });
+        };
+        var st=fw.querySelector('.arrowTag.arrowStart');
+        if(!st){st=document.createElement('span');st.className='arrowTag arrowStart';bindTag(st);fw.appendChild(st);}
+        var en=fw.querySelector('.arrowTag.arrowEnd');
+        if(!en){en=document.createElement('span');en.className='arrowTag arrowEnd';bindTag(en);fw.appendChild(en);}
+        st.textContent=modeNames[mode];
+        en.textContent=modeNames[mode];
+      }
       var hs=t.querySelectorAll('.fwrap .hs');
       hs.forEach(function(el,i){
         if(i>=7)return;
@@ -1796,6 +1821,7 @@ html.clean-stage #xinjieFsBtn:hover{opacity:1!important}
       }
     }
   },true);
+  apply();
 })();
 </script>
 </body></html>
