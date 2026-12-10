@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>故事課</title>
 
-<script>window.__OPEN_END=location.hash==='#end';window.__TIMER=location.hash==='#timer';window.__SYNC_MODE=new URLSearchParams(location.search).has('sync');if(window.__SYNC_MODE&&/^#\d+$/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);</script>
+<script>window.__OPEN_END=location.hash==='#end';window.__TIMER=location.hash==='#timer';window.__SYNC_MODE=new URLSearchParams(location.search).has('sync');if(window.__SYNC_MODE&&/^#\d+$/.test(location.hash)&&!(new URLSearchParams(location.search).get('v')==='inline9'&&location.hash==='#2'))history.replaceState(null,'',location.pathname+location.search);</script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;background:radial-gradient(ellipse at 50% 40%,#3A332D 0%,#1B1815 70%);overflow:hidden;font-family:'Noto Sans TC',Arial,sans-serif;cursor:pointer;user-select:none}
