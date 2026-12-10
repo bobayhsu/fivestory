@@ -41,14 +41,47 @@ body.home .bar,body.home #notes{display:none!important}
 #cover p{margin:0;font-size:clamp(14px,2.2vh,22px);color:#C9C0B4}
 </style>
 <script src="../class-gate.js"></script>
+<style>
+#cover{gap:clamp(12px,2vh,24px);padding:3vh 5vw calc(85px + env(safe-area-inset-bottom));overflow:auto}
+#cover .talkIntro h1{font-size:clamp(28px,4vh,46px);letter-spacing:.08em;margin:8px 0 0}
+#cover .talkIntro small{font-size:clamp(12px,1.7vh,17px);letter-spacing:.2em}
+#cover .talkChoices{display:flex;align-items:stretch;justify-content:center;gap:clamp(18px,3vw,48px);width:min(1100px,100%)}
+#cover .talkChoice{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.2vh,13px);flex:1;min-width:0}
+#cover .talkChoice>small{font-size:clamp(12px,1.7vh,17px);letter-spacing:.08em;min-height:1.5em}
+#cover .talkChoice h2{margin:2px 0 0;color:#f5c518;font-size:clamp(20px,2.8vh,30px);line-height:1.25}
+#cover .talkChoice p{font-size:clamp(13px,1.8vh,17px)}
+#cover .talkChoice .card,#cover .talkLessonCover{width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;box-shadow:0 18px 50px #0009,0 0 0 3px #f5c51880}
+#cover .talkLessonCover{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:7%;box-sizing:border-box;background:linear-gradient(135deg,#f7f1df,#e9dcb9);color:#231e1b;text-align:left;text-decoration:none}
+#cover .talkLessonCover:hover{box-shadow:0 22px 60px #000b,0 0 0 4px #f5c518}
+#cover .talkLessonTag{color:#a31d28;font-weight:900;font-size:clamp(13px,1.3vw,19px);letter-spacing:.1em}
+#cover .talkLessonCover strong{font-size:clamp(22px,2.9vw,44px);line-height:1.35;margin-top:.4em}
+#cover .talkLessonArrow{position:absolute;right:7%;bottom:7%;font-size:30px;color:#ac2430}
+#cover .talkLessonGo{display:inline-block;font:inherit;font-weight:900;font-size:clamp(16px,2.6vh,26px);color:#1e1c1a;background:#f5c518;border-radius:999px;padding:.55em 1.6em;text-decoration:none}
+#cover .talkLessonGo:hover{background:#ffd84a}
+@media(max-width:650px){#cover{justify-content:flex-start;padding:24px 20px 95px}#cover .talkChoices{flex-direction:column;width:min(430px,100%);gap:30px}#cover .talkChoice h2{font-size:22px}#cover .talkLessonCover strong{font-size:28px}}
+</style>
 </head>
 <body>
 <div id="cover">
-  <small>《I人理財》新書分享會｜2026.11.14</small>
-  <h1>捕蟲人</h1>
-  <button type="button" class="card" aria-label="進入簡報"><img src="img/cover.webp" alt=""></button>
-  <button type="button" class="go">▶ 點擊進入簡報</button>
-  <p>愛瑞克 × 熊美玲 × 許榮哲</p>
+ <header class="talkIntro"><small>故事課 · 演講與課程</small><h1>選擇一場演講</h1></header>
+ <div class="talkChoices">
+  <article class="talkChoice">
+   <small>《I人理財》新書分享會｜2026.11.14</small>
+   <button type="button" class="card" aria-label="進入捕蟲人簡報"><img src="img/cover.webp" alt=""></button>
+   <h2>捕蟲人</h2><p>愛瑞克 × 熊美玲 × 許榮哲</p>
+   <button type="button" class="go">▶ 進入簡報</button>
+  </article>
+  <article class="talkChoice">
+   <small>淡江中學｜2026.12.9</small>
+   <a class="talkLessonCover" href="tamkang-20261209.html" aria-label="進入說給全世界聽的報告">
+    <span class="talkLessonTag">專題報告 × 故事化</span>
+    <strong>說給<br>全世界聽的報告</strong>
+    <span class="talkLessonArrow" aria-hidden="true">↗</span>
+   </a>
+   <h2>說給全世界聽的報告</h2><p>淡江中學｜2026.12.9</p>
+   <a class="talkLessonGo" href="tamkang-20261209.html">▶ 進入簡報</a>
+  </article>
+ </div>
 </div>
 <div id="deck"><img id="slide" alt="" draggable="false"></div>
 <div id="notes"></div>
