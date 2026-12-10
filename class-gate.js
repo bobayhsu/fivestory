@@ -1,6 +1,9 @@
 /* 全站上課通行碼鎖：只要修改下方 CLASS_PASSCODE 並推送上線，全站即刻換新密碼 */
 (function () {
   'use strict';
+  // 暫停通行碼；要恢復時改為 true。
+  var CLASS_GATE_ENABLED = false;
+  if (!CLASS_GATE_ENABLED) return;
   // ==========================================
   // 修改這裡的密碼，全站就會一起換成新通行碼：
   var CLASS_PASSCODE = '3904';
