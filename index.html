@@ -4,6 +4,23 @@
 <meta name="supported-color-schemes" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>故事課</title>
+<style>html.story-locked body{visibility:hidden!important}</style>
+<script>
+(function(){
+try{if(sessionStorage.getItem('fivestory-unlocked-v1')==='yes')return;}catch(e){}
+document.documentElement.classList.add('story-locked');
+window.addEventListener('DOMContentLoaded',function(){
+var overlay=document.createElement('div');
+overlay.style.cssText='visibility:visible!important;position:fixed;inset:0;z-index:2147483647;background:#211e1b;color:white;display:grid;place-items:center;font-family:Arial,sans-serif;cursor:default';
+overlay.innerHTML='<form style="width:min(85vw,340px);text-align:center"><h1 style="font-size:28px;margin-bottom:24px">故事課</h1><label for="story-pin">請輸入進入密碼</label><input id="story-pin" type="password" inputmode="numeric" autocomplete="off" style="display:block;width:100%;margin:16px 0;padding:14px;font-size:24px;text-align:center;border-radius:8px"><button type="submit" style="width:100%;padding:12px;font-size:18px;border:0;border-radius:8px;background:#b52b32;color:white">進入</button><p role="alert" style="margin-top:12px;color:#ffaaaa"></p></form>';
+document.body.appendChild(overlay);
+['click','pointerdown','pointerup','keydown','keyup','touchstart','touchend'].forEach(function(t){overlay.addEventListener(t,function(e){e.stopPropagation();});});
+overlay.querySelector('form').addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var input=overlay.querySelector('input');if(input.value==='3904'){try{sessionStorage.setItem('fivestory-unlocked-v1','yes');}catch(e){}overlay.remove();document.documentElement.classList.remove('story-locked');}else{overlay.querySelector('p').textContent='密碼錯誤，請重新輸入';input.select();}});
+overlay.querySelector('input').focus();
+});
+})();
+</script>
+
 
 <script>window.__OPEN_END=location.hash==='#end';window.__TIMER=location.hash==='#timer';window.__SYNC_MODE=new URLSearchParams(location.search).has('sync');if(window.__SYNC_MODE&&/^#\d+$/.test(location.hash)&&!(new URLSearchParams(location.search).get('v')==='inline9'&&location.hash==='#2'))history.replaceState(null,'',location.pathname+location.search);</script>
 <style>
