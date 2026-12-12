@@ -1919,10 +1919,9 @@ Ps.
     <div id="video-modal" class="bday-modal css-modal"><a class="css-backdrop" href="#_"></a>
       <div class="bday-box" role="dialog" aria-modal="true">
         <div class="bday-top"><h2>🎬 最佳停止理論：37法則</h2><a class="css-close" href="#_" aria-label="關閉">✕</a></div>
-        <div class="bday-body" style="white-space:normal"><video id="local37Video" class="bday-img" controls playsinline preload="metadata"></video>
-          <div style="margin:16px 0"><button type="button" id="local37Pick" style="background:#b53b32;color:white;border:0;border-radius:8px;padding:12px 20px;font:inherit;cursor:pointer">📂 選擇本機影片</button><input id="local37File" type="file" accept="video/mp4,.mp4,video/*" hidden></div>
-          <p class="video-note" id="local37Note" role="status">請選擇電腦中的「李永樂最佳停止理論37法則.mp4」。影片不會上傳。</p>
-          <script>(function(){var v=document.getElementById('local37Video'),f=document.getElementById('local37File'),n=document.getElementById('local37Note'),url;function load(file){if(!file)return;v.pause();if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(file);v.src=url;n.textContent='已選擇：'+file.name;v.play().catch(function(){n.textContent='已選擇：'+file.name+'（請按播放鍵）';});}document.getElementById('local37Pick').addEventListener('click',async function(e){e.stopPropagation();if(typeof window.showOpenFilePicker==='function'){try{var handles=await window.showOpenFilePicker({startIn:'videos',types:[{description:'MP4 影片',accept:{'video/mp4':['.mp4']}}],multiple:false});if(handles.length)load(await handles[0].getFile());return;}catch(err){if(err.name==='AbortError')return;}}f.click();});f.addEventListener('change',function(){load(f.files[0]);f.value='';});v.addEventListener('error',function(){n.textContent='無法播放此影片，請確認檔案格式及編碼。';});})();</script></div>
+        <div class="bday-body" style="white-space:normal"><iframe id="bili37Player" title="最佳停止理論：37法則" style="width:100%;aspect-ratio:16/9;border:0;display:block" allow="fullscreen; autoplay" allowfullscreen></iframe>
+          <p class="video-note"><a href="https://www.bilibili.com/video/BV1Cb411A7pT/?spm_id_from=888.80997.embed_other.whitelist&amp;t=3.743182&amp;bvid=BV1Cb411A7pT" target="_blank" rel="noopener noreferrer">在 Bilibili 開啟影片 ↗</a></p>
+          <script>(function(){var f=document.getElementById('bili37Player');function sync(){if(location.hash==='#video-modal'){if(!f.getAttribute('src'))f.src='https://player.bilibili.com/player.html?bvid=BV1Cb411A7pT&p=1&autoplay=0&t=3';}else{f.removeAttribute('src');}}window.addEventListener('hashchange',sync);sync();})();</script></div>
       </div>
     </div>
     <div class="layout">
