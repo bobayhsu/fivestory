@@ -1919,8 +1919,10 @@ Ps.
     <div id="video-modal" class="bday-modal css-modal"><a class="css-backdrop" href="#_"></a>
       <div class="bday-box" role="dialog" aria-modal="true">
         <div class="bday-top"><h2>🎬 最佳停止理論：37法則</h2><a class="css-close" href="#_" aria-label="關閉">✕</a></div>
-        <div class="bday-body" style="white-space:normal"><video class="bday-img" controls preload="none" src="file:///C:/Users/acer/Videos/%E6%9D%8E%E6%B0%B8%E6%A8%82%E6%9C%80%E4%BD%B3%E5%81%9C%E6%AD%A2%E7%90%86%E8%AB%9637%E6%B3%95%E5%89%87.mp4"></video>
-          <p class="video-note">影片位置：C:\Users\acer\Videos\李永樂最佳停止理論37法則.mp4（需在這台電腦上打開此 HTML 才播得出來）</p></div>
+        <div class="bday-body" style="white-space:normal"><video id="local37Video" class="bday-img" controls playsinline preload="metadata"></video>
+          <div style="margin:16px 0"><button type="button" id="local37Pick" style="background:#b53b32;color:white;border:0;border-radius:8px;padding:12px 20px;font:inherit;cursor:pointer">📂 選擇本機影片</button><input id="local37File" type="file" accept="video/mp4,.mp4,video/*" hidden></div>
+          <p class="video-note" id="local37Note" role="status">請選擇電腦中的「李永樂最佳停止理論37法則.mp4」。影片不會上傳。</p>
+          <script>(function(){var v=document.getElementById('local37Video'),f=document.getElementById('local37File'),n=document.getElementById('local37Note'),url;document.getElementById('local37Pick').addEventListener('click',function(e){e.stopPropagation();f.click();});f.addEventListener('change',function(){var file=f.files[0];if(!file)return;v.pause();if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(file);v.src=url;n.textContent='已選擇：'+file.name;v.play().catch(function(){n.textContent='已選擇：'+file.name+'（請按播放鍵）';});});v.addEventListener('error',function(){n.textContent='無法播放此影片，請確認檔案格式及編碼。';});})();</script></div>
       </div>
     </div>
     <div class="layout">
