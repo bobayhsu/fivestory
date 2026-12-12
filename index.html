@@ -15,7 +15,7 @@ overlay.style.cssText='visibility:visible!important;position:fixed;inset:0;z-ind
 overlay.innerHTML='<form style="width:min(85vw,340px);text-align:center"><h1 style="font-size:28px;margin-bottom:24px">故事課</h1><label for="story-pin">請輸入進入密碼</label><input id="story-pin" type="password" inputmode="numeric" autocomplete="off" style="display:block;width:100%;margin:16px 0;padding:14px;font-size:24px;text-align:center;border-radius:8px"><button type="submit" style="width:100%;padding:12px;font-size:18px;border:0;border-radius:8px;background:#b52b32;color:white">進入</button><p role="alert" style="margin-top:12px;color:#ffaaaa"></p></form>';
 document.body.appendChild(overlay);
 ['click','pointerdown','pointerup','keydown','keyup','touchstart','touchend'].forEach(function(t){overlay.addEventListener(t,function(e){e.stopPropagation();});});
-overlay.querySelector('form').addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var input=overlay.querySelector('input');if(input.value==='3904'){try{sessionStorage.setItem('fivestory-unlocked-v1','yes');}catch(e){}location.replace('/fivestory/?sync=class1&v=inline9&utm_source=chatgpt.com#1');}else{overlay.querySelector('p').textContent='密碼錯誤，請重新輸入';input.select();}});
+overlay.querySelector('form').addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var input=overlay.querySelector('input');if(input.value==='3904'){try{sessionStorage.setItem('fivestory-unlocked-v1','yes');}catch(e){}document.documentElement.classList.remove('story-locked');overlay.remove();}else{overlay.querySelector('p').textContent='密碼錯誤，請重新輸入';input.select();}});
 overlay.querySelector('input').focus();
 });
 })();
