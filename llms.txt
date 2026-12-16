@@ -1,0 +1,37 @@
+# 故事課
+
+> 許榮哲老師的「故事課」教學網站。上課、演講、工作坊時用來投影與互動，核心是「靶心人公式」（目標、阻礙、努力、結果、意外、轉彎、結局）與「五大類故事」。網站是純靜態 HTML，內容以繁體中文為主。
+
+本站由許榮哲（華語世界首席故事教練，著有《故事課》系列）維護。投影片多數是圖片，文字內容有限；以下列出各頁用途，方便快速找到需要的頁面。
+
+## 主要內容
+
+- [故事課首頁](https://bobayhsu.github.io/fivestory/): 41 頁課程投影片，第 1 頁是《故事課》新書封面，第 2 頁是靶心人公式
+- [演講簡報選單](https://bobayhsu.github.io/fivestory/talk/): 各場演講的入口，每場一張封面
+
+## 演講簡報
+
+- [捕蟲人](https://bobayhsu.github.io/fivestory/talk/insects.html): 《I人理財》新書分享會（2026.11.14），專題報告故事化範例，從夜間捕蟲講到飛蛾撲火與脫離慣性
+- [說給全世界聽的報告](https://bobayhsu.github.io/fivestory/talk/tamkang-20261209.html): 淡江中學場次（2026.12.9），畢卡索與賈伯斯
+- [借用＋連結](https://bobayhsu.github.io/fivestory/talk/borrow-link.html): 故事案例，畢卡索把手機交棒給賈伯斯
+- [演化裡的紅皇后](https://bobayhsu.github.io/fivestory/talk/redqueen.html): 專題報告故事化範例，資料來源《未來少年》2022 年 7 月號，含「其實我就是…」結合練習
+- [其實我就是國王的新衣](https://bobayhsu.github.io/fivestory/talk/king.html): 選一個童話，把五個角色都當成自己的練習與示範
+
+## 互動與練習
+
+- [薩提爾四種應對姿態](https://bobayhsu.github.io/fivestory/satir/): 指責、討好、超理智、打岔四種姿態的說明
+- [童話兩難人格測驗](https://bobayhsu.github.io/fivestory/dilemma/): 用童話情境做選擇的人格測驗
+- [AI 加值：一個故事，變出 18 萬個](https://bobayhsu.github.io/fivestory/ai/): 用 AI 搭配靶心人公式產生故事變化
+- [AI 加值：靶心人 × 心結人（簡版）](https://bobayhsu.github.io/fivestory/ai0/): 靶心人與心結人對照的簡化版
+- [AI2 故事變形操作台](https://bobayhsu.github.io/fivestory/ai2/): 故事變形操作介面（另有 ai3、ai4 版本）
+
+## 相關網站
+
+- [許榮哲創作書影音資源](https://bobayhsu.github.io/allbobay/): 書籍、線上課、演講影片、微電影、講稿講義等分類整理
+- [說書人：靶心人公式互動版](https://bobayhsu.github.io/bullseye/): 用靶心人公式拆解故事的互動工具
+- [練習](https://bobayhsu.github.io/practice/): 課堂練習頁
+- [遊戲目錄](https://bobayhsu.github.io/games/): 課堂小遊戲，例如名字密碼轉換器、變色賓果、故事賓果
+
+## Optional
+
+- [2026 露營晚會歌曲影片遙控](https://bobayhsu.github.io/fivestory/vremote/): 活動用的影片播放與遙控頁
