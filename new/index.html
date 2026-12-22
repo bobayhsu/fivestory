@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light only"><meta name="theme-color" content="#000000">
+<title>故事課</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M0 0h32v32H0z'/%3E%3Cpath fill='%231E9FDB' d='M3 3h26v5H3z'/%3E%3Cpath fill='%23FFDC1E' d='M3 10h26v5H3z'/%3E%3Cpath fill='%2336A548' d='M3 17h26v5H3z'/%3E%3Cpath fill='%23E3202A' d='M3 24h26v5H3z'/%3E%3C/svg%3E">
+<link rel="preload" href="ming.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=4">
+</head><body>
+<div id="app">
+<main id="home" class="view">
+ <div class="lead"><h1>故事課</h1><p class="by">3分鐘說18萬個故事，打造影響力<br>許榮哲</p><div class="who" id="who" role="group" aria-label="看誰的故事"></div></div>
+ <div class="stack" id="stack"></div>
+ <nav class="shelf"><button type="button" class="big" data-a="formula">靶心人公式</button><button type="button" data-a="drill">計時練習</button>
+ <a class="first" href="https://bobayhsu.github.io/allbobay/" target="_blank" rel="noopener">影片</a><a href="https://bobayhsu.github.io/practice/" target="_blank" rel="noopener">練習</a><a href="https://bobayhsu.github.io/games/" target="_blank" rel="noopener">遊戲</a><a href="../satir/" target="_blank" rel="noopener">薩提爾</a><a href="../dilemma/" target="_blank" rel="noopener">童話兩難</a><button type="button" data-a="talk">演講</button><a href="../ai/" target="_blank" rel="noopener">AI</a><a href="https://drive.google.com/drive/folders/19fBkcYqqWOZ9kjti1zahK3B_ObkxC251?usp=drive_link" target="_blank" rel="noopener">下載</a><button type="button" data-a="remote">手機遙控</button><button type="button" data-a="end">末頁</button></nav>
+</main>
+<section id="line" class="view"><div id="flood"></div>
+ <svg id="curve" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="4" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg);stroke:none"/></marker></defs><path id="ghost" marker-end="url(#ah)"/><path id="trace"/></svg>
+ <nav class="top" id="lineTop"></nav><div id="nodes"></div><div id="say" aria-live="polite"></div><div class="adv" id="advL"></div><div class="adv" id="advR"></div>
+</section>
+<section id="text" class="view sheet"><nav class="top" id="textTop"></nav><div id="textIn" style="display:contents"></div></section>
+<section id="kind" class="view sheet"></section><section id="cmp" class="view sheet"></section>
+<section id="drill" class="view"><div id="sand"></div><div class="in"><nav class="top" id="drillTop"></nav><div id="clock" role="timer">02:00</div><div class="ctl" id="ctl"></div><ol class="do" id="do"></ol><p class="remind" id="remind"></p></div></section>
+<section id="end" class="view sheet"></section>
+<div id="net" role="status"></div></div>
+<div id="wipe"></div><div id="pop"></div>
+<audio id="bgm" src="../assets/audio-90dcd99452c49314.m4a" loop preload="none"></audio>
+<script src="qrcode.js"></script><script src="app.js?v=4"></script>
+</body></html>
