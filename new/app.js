@@ -153,7 +153,7 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
 addEventListener('popstate',()=>{S=Object.assign({},S,fromUrl());draw();push();});
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{measure();draw();},80);});
 
-/* ---- 手機桌機同步：自己的房間（前面加 ui2_），不會碰到舊版教室 ---- */
+/* ---- 手機桌機同步：資料庫只開放固定房間，所以放在測試房間 trial2026 底下的 ui2/房間碼（和 AI 配對同一種做法），不碰上課用的 class1 ---- */
 let room='',ref=null,me=Math.random().toString(36).slice(2),ready=false,sent='';
 const net=t=>{const n=$('#net');n.textContent=t;n.classList.add('on');clearTimeout(net.t);if(/^已連線/.test(t))net.t=setTimeout(()=>n.classList.remove('on'),2500);};
 function push(){if(!ref||!ready)return;const j=JSON.stringify(S);if(j===sent)return;sent=j;ref.set({v:1,source:me,at:firebase.database.ServerValue.TIMESTAMP,screen:S}).catch(()=>net('同步寫入失敗，請重新整理'));}
@@ -164,7 +164,7 @@ async function connect(r){room=r;net('連線中');try{
  if(!firebase.apps.length)firebase.initializeApp(FIVESTORY_FIREBASE_CONFIG);const db=firebase.database();
  db.ref('.info/serverTimeOffset').on('value',s=>{skew=s.val()||0;});
  let was=false;db.ref('.info/connected').on('value',s=>{if(s.val()){was=true;net('已連線 '+r);}else if(was)net('連線中斷，正在重連');});
- ref=db.ref('rooms/ui2_'+r+'/screen');let first=true;
+ ref=db.ref('rooms/trial2026/screen/ui2/'+r);let first=true;
  ref.on('value',s=>{const m=s.val();if(first){first=false;ready=true;
    /* 剛開啟的裝置跟上房間目前畫面；30 分鐘沒動就當作新的一堂課，從書架開始 */
    if(!m||!m.screen||now()-m.at>18e5){push();return;}}
