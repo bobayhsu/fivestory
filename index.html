@@ -5,14 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>故事課</title>
 <style>html.story-locked body{visibility:hidden!important}</style>
-<script>
-/* 2026-12-16 取消入門密碼；仍維持原本進站後的網址（同一個上課同步房間、第 1 頁） */
-(function(){
-try{if(sessionStorage.getItem('fivestory-unlocked-v1')==='yes')return;}catch(e){}
-try{sessionStorage.setItem('fivestory-unlocked-v1','yes');}catch(e){}
-history.replaceState(null,'','/fivestory/?sync=class1&v=inline9&utm_source=chatgpt.com#1');
-})();
-</script>
+<!-- 2026-12-25 一般首頁不再自動連進 class1，避免學員開首頁時把老師的投影拉回第 1 頁；老師請用 ?sync=class1 的專用網址 -->
 
 
 <script>window.__OPEN_END=location.hash==='#end';window.__TIMER=location.hash==='#timer';window.__SYNC_MODE=new URLSearchParams(location.search).has('sync');if(window.__SYNC_MODE&&/^#\d+$/.test(location.hash)&&!(new URLSearchParams(location.search).get('v')==='inline9'&&/^#[12]$/.test(location.hash)))history.replaceState(null,'',location.pathname+location.search);</script>
@@ -1350,7 +1343,7 @@ const fm=document.getElementById('formula');const upd=()=>S.classList.toggle('vi
 const D=document.getElementById('drill');const cg=document.querySelector('#cover .cvGo');if(cg&&D){cg.addEventListener('click',e=>{e.stopPropagation();D.classList.add('open');});D.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('#drillClose'))D.classList.remove('open');});addEventListener('keydown',e=>{if(D.classList.contains('open')){if(e.key==='Escape')D.classList.remove('open');e.stopImmediatePropagation();e.preventDefault();}},true);}
 })();
 </script>
-<script>(function(){var a=document.getElementById('backgroundMusic');a.src='assets/audio-90dcd99452c49314.m4a';a.load();})();
+<script>(function(){var a=document.getElementById('backgroundMusic');a.preload='none';a.src='assets/audio-90dcd99452c49314.m4a';/* 2026-12-25 打開計時練習才下載音樂，首頁開得更快 */var pv=document.getElementById('pv'),done=false;function warm(){if(done||!pv||!pv.classList.contains('open'))return;done=true;if(a.paused&&a.readyState===0){a.preload='auto';a.load();}}if(pv){new MutationObserver(warm).observe(pv,{attributes:true,attributeFilter:['class']});warm();}})();
 (function(){const T=document.getElementById('time'),B=document.getElementById('timerBox');if(!T||!B)return;const C=document.createElement('div');C.id='pvClock';C.innerHTML='<div class="pie"></div><div class="tk"></div><div class="hd"></div><div class="cap"></div>';B.prepend(C);
 const pr=s=>{const m=String(s).trim().match(/(\d+):(\d+)/);return m?(+m[1])*60+(+m[2]):0;};let tot=pr(T.textContent)||120,fl=false;
 document.querySelectorAll('#pv .preset').forEach(b=>b.addEventListener('click',()=>{fl=true;},true));addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key))fl=true;},true);
@@ -1364,7 +1357,7 @@ const run=()=>{try{fix();}catch(e){}};if(document.fonts&&document.fonts.ready)do
 </script>
 
 <script>/* 分頁開著時按右下跳頁鈕：先關掉分頁再跳 */(function(){const sel='#home,#backBtn,#endBtn,div.navPill';document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest(sel))return;document.querySelectorAll('.ovPage.open,#pv.open,#drill.open,#endPage.open').forEach(x=>x.classList.remove('open'));if(document.body.classList.contains('tmode')){document.body.classList.remove('tmode');document.querySelectorAll('[data-tmh]').forEach(el=>{el.style.display=el.dataset.tmh||'';delete el.dataset.tmh;});}},true);})();</script>
-<script src="test-loader.js?v=193"></script>
+<script src="test-loader.js?v=194"></script>
 <style id="polish-202611">
 /* 美化小修正 2026-11：只調位置與顯示，不動版面、配色、同步 */
 #hint{bottom:66px}

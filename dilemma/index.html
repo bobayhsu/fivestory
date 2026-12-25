@@ -197,7 +197,7 @@ p { margin: 0; }
 .area { position: relative; margin: 26px 26px 34px 40px; }
 .matrix {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr));
-  aspect-ratio: 4 / 3; min-height: 300px;
+  width: 100%; aspect-ratio: 4 / 3; min-height: 300px;
   border: 1px solid var(--line); border-radius: 0 12px 12px 0; overflow: hidden; background: var(--surface);
 }
 .ax { position: absolute; background: var(--ink); }
@@ -746,6 +746,6 @@ renderIntro();
   setInterval(changed, 400);
 })();
 </script>
-<script src="../bottom-nav-unify.js"></script>
+<script src="../bottom-nav-unify.js?v=2"></script>
 </body>
 </html>
